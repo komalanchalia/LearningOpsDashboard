@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DESK // PM &amp; ML Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d0a;
+  --bg-panel:#10140f;
+  --bg-elevated:#161b14;
+  --border:#232b1f;
+  --text:#e9e6d8;
+  --text-dim:#8a9284;
+  --text-faint:#525a4c;
+  --amber:#ffb000;
+  --amber-dim:#7a5600;
+  --amber-glow:rgba(255,176,0,.12);
+  --green:#5fbf77;
+  --green-glow:rgba(95,191,119,.1);
+  --coral:#ff6b4a;
+  --coral-glow:rgba(255,107,74,.12);
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --sans:'IBM Plex Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:14px;
+  line-height:1.5;
+  min-height:100vh;
+  background-image:
+    linear-gradient(rgba(255,176,0,.015) 1px, transparent 1px);
+  background-size:100% 3px;
+}
+a{color:var(--amber);text-decoration:none;}
+a:hover{text-decoration:underline;}
+button{font-family:var(--mono);cursor:pointer;}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--amber);outline-offset:2px;
+}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:var(--bg-panel);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:0;}
+
+/* ---------- TICKER ---------- */
+#ticker-bar{
+  background:#000;
+  border-bottom:1px solid var(--amber-dim);
+  overflow:hidden;
+  white-space:nowrap;
+  height:28px;
+  display:flex;
+  align-items:center;
+  position:sticky;top:0;z-index:50;
+}
+#ticker-track{
+  display:inline-flex;
+  animation:ticker-scroll 32s linear infinite;
+  padding-left:100%;
+}
+#ticker-track span{
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.03em;
+  color:var(--amber);
+  padding:0 22px;
+  border-right:1px solid var(--amber-dim);
+  white-space:nowrap;
+}
+#ticker-track span.dim{color:var(--text-dim);}
+#ticker-track span.up{color:var(--green);}
+#ticker-track span.down{color:var(--coral);}
+@keyframes ticker-scroll{
+  0%{transform:translateX(0);}
+  100%{transform:translateX(-100%);}
+}
+@media (prefers-reduced-motion: reduce){
+  #ticker-track{animation:none;padding-left:0;}
+}
+
+/* ---------- LAYOUT ---------- */
+#app{display:flex;min-height:calc(100vh - 28px);}
+#sidebar{
+  width:250px;
+  flex-shrink:0;
+  background:var(--bg-panel);
+  border-right:1px solid var(--border);
+  padding:16px 0;
+  position:sticky;
+  top:28px;
+  height:calc(100vh - 28px);
+  overflow-y:auto;
+}
+#sidebar .brand{
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:.08em;
+  color:var(--amber);
+  padding:0 16px 14px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:12px;
+}
+#sidebar .brand small{display:block;color:var(--text-faint);font-weight:400;font-size:10px;margin-top:3px;letter-spacing:.04em;}
+.nav-group{margin-bottom:4px;}
+.nav-tab-btn{
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;background:none;border:none;color:var(--text-dim);
+  font-family:var(--mono);font-size:12px;letter-spacing:.05em;
+  padding:9px 16px;text-align:left;
+}
+.nav-tab-btn:hover{color:var(--text);background:var(--bg-elevated);}
+.nav-tab-btn.active{color:var(--amber);background:var(--amber-glow);border-left:2px solid var(--amber);padding-left:14px;}
+.nav-modlist{padding:2px 0 10px;}
+.nav-mod-item{
+  display:block;width:100%;background:none;border:none;color:var(--text-faint);
+  font-family:var(--sans);font-size:12px;text-align:left;padding:6px 16px 6px 26px;
+  border-left:2px solid transparent;
+}
+.nav-mod-item:hover{color:var(--text-dim);}
+.nav-mod-item.current{color:var(--text);border-left-color:var(--amber-dim);}
+.nav-mod-item .pct{float:right;font-family:var(--mono);font-size:10px;color:var(--text-faint);}
+
+#main{flex:1;min-width:0;padding:26px 34px 60px;max-width:980px;}
+
+/* ---------- HEADER CONTROLS ---------- */
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+.page-head h1{font-family:var(--mono);font-size:19px;letter-spacing:.02em;margin:0 0 4px;color:var(--text);}
+.page-head .sub{color:var(--text-dim);font-size:12.5px;}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.btn{
+  background:var(--bg-elevated);border:1px solid var(--border);color:var(--text-dim);
+  font-family:var(--mono);font-size:11px;letter-spacing:.03em;padding:7px 12px;border-radius:2px;
+}
+.btn:hover{border-color:var(--amber-dim);color:var(--text);}
+.btn.primary{border-color:var(--amber-dim);color:var(--amber);}
+.btn.primary:hover{background:var(--amber-glow);}
+.btn.small{padding:4px 9px;font-size:10px;}
+
+/* ---------- PROGRESS ---------- */
+.progress-row{display:flex;align-items:center;gap:10px;margin:6px 0;}
+.progress-track{flex:1;height:6px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--amber-dim),var(--amber));}
+.progress-label{font-family:var(--mono);font-size:11px;color:var(--text-dim);min-width:38px;text-align:right;}
+
+/* ---------- DASHBOARD ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{background:var(--bg-panel);border:1px solid var(--border);padding:14px 16px;}
+.stat-card .num{font-family:var(--mono);font-size:26px;color:var(--amber);line-height:1;}
+.stat-card .num.green{color:var(--green);}
+.stat-card .num.coral{color:var(--coral);}
+.stat-card .lbl{font-size:11px;color:var(--text-dim);margin-top:6px;letter-spacing:.02em;}
+.dash-section{background:var(--bg-panel);border:1px solid var(--border);padding:16px 18px;margin-bottom:16px;}
+.dash-section h2{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--text-dim);margin:0 0 12px;text-transform:uppercase;}
+.roadmap-summary-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);}
+.roadmap-summary-row:last-child{border-bottom:none;}
+.roadmap-summary-row .name{font-family:var(--mono);font-size:13px;}
+.resume-link{display:flex;align-items:center;justify-content:space-between;background:var(--bg-elevated);border:1px solid var(--amber-dim);padding:12px 14px;border-radius:2px;}
+.resume-link .rl-title{font-size:13px;color:var(--text);}
+.resume-link .rl-sub{font-size:11px;color:var(--text-dim);margin-top:2px;}
+.weak-list{list-style:none;margin:0;padding:0;}
+.weak-list li{padding:7px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12.5px;}
+.weak-list li:last-child{border-bottom:none;}
+.weak-list a{color:var(--text);}
+.weak-list .pct{font-family:var(--mono);color:var(--coral);font-size:11px;}
+.empty-note{color:var(--text-faint);font-size:12px;font-style:italic;}
+
+/* ---------- FILTER BAR ---------- */
+.filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.toggle-chip{
+  background:var(--bg-panel);border:1px solid var(--border);color:var(--text-dim);
+  font-family:var(--mono);font-size:11px;padding:6px 11px;border-radius:20px;display:flex;align-items:center;gap:6px;
+}
+.toggle-chip.active{border-color:var(--coral);color:var(--coral);background:var(--coral-glow);}
+.toggle-chip .dot{width:6px;height:6px;border-radius:50%;background:var(--text-faint);}
+.toggle-chip.active .dot{background:var(--coral);}
+
+/* ---------- MODULE / TOPIC ---------- */
+.module-block{margin-bottom:26px;}
+.module-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+
+.tag.custom-tag{background:var(--bg-elevated);color:var(--text-dim);border:1px solid var(--border);}
+.mini-remove-btn{background:none;border:none;color:var(--text-faint);font-family:var(--mono);font-size:10px;letter-spacing:.02em;padding:2px 6px;flex-shrink:0;}
+.mini-remove-btn:hover{color:var(--coral);}
+.add-inline-btn{
+  background:none;border:1px dashed var(--border);color:var(--text-faint);
+  font-family:var(--mono);font-size:11px;letter-spacing:.03em;padding:7px 12px;border-radius:2px;width:100%;text-align:left;margin-top:4px;
+}
+.add-inline-btn:hover{border-color:var(--amber-dim);color:var(--amber);}
+.add-topic-row{margin-top:6px;}
+.add-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg-elevated);border:1px solid var(--amber-dim);padding:10px;margin-top:6px;border-radius:2px;}
+.add-form-input{
+  flex:1;min-width:160px;background:var(--bg-panel);border:1px solid var(--border);color:var(--text);
+  font-family:var(--sans);font-size:12.5px;padding:7px 9px;border-radius:2px;
+}
+.add-form-select{
+  background:var(--bg-panel);border:1px solid var(--border);color:var(--text-dim);
+  font-family:var(--mono);font-size:11px;padding:7px 8px;border-radius:2px;max-width:220px;
+}
+.cp-remove-btn{background:none;border:none;color:var(--text-faint);font-size:12px;padding:0 2px;flex-shrink:0;}
+.cp-remove-btn:hover{color:var(--coral);}
+.manual-check-btn{
+  width:20px;height:20px;flex-shrink:0;border-radius:3px;border:1px solid var(--border);background:var(--bg-elevated);
+  color:var(--green);font-family:var(--mono);font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;
+}
+.manual-check-btn:hover{border-color:var(--green);}
+.manual-check-btn.checked{background:var(--green-glow);border-color:rgba(95,191,119,.4);}
+.topic-block.manually-checked{border-left:3px solid var(--green);}
+.topic-block.manually-checked.weak{border-left:3px solid var(--coral);}
+.module-num{font-family:var(--mono);color:var(--amber);font-size:13px;}
+.module-title{font-family:var(--mono);font-size:14px;letter-spacing:.02em;flex:1;}
+.module-pct{font-family:var(--mono);font-size:11px;color:var(--text-dim);}
+
+.topic-block{background:var(--bg-panel);border:1px solid var(--border);margin-bottom:10px;}
+.topic-block.hidden-by-filter{display:none;}
+.topic-block.weak{border-left:3px solid var(--coral);}
+.topic-block.strong{border-left:3px solid var(--green);}
+.topic-head{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none;}
+.topic-head:hover{background:var(--bg-elevated);}
+.topic-num{font-family:var(--mono);color:var(--text-faint);font-size:12px;width:38px;flex-shrink:0;}
+.topic-title{font-size:13.5px;flex:1;}
+.topic-tags{display:flex;gap:6px;flex-shrink:0;}
+.tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;padding:2px 6px;border-radius:2px;text-transform:uppercase;}
+.tag.strong{background:var(--green-glow);color:var(--green);border:1px solid rgba(95,191,119,.3);}
+.tag.weak{background:var(--coral-glow);color:var(--coral);border:1px solid rgba(255,107,74,.3);}
+.tag.doubt{background:var(--coral-glow);color:var(--coral);border:1px solid rgba(255,107,74,.3);}
+.tag.locked{background:var(--bg-elevated);color:var(--text-faint);border:1px solid var(--border);}
+.chevron{font-family:var(--mono);color:var(--text-faint);font-size:11px;flex-shrink:0;transition:transform .15s;}
+.topic-block.open .chevron{transform:rotate(90deg);}
+.topic-mini-progress{width:60px;flex-shrink:0;}
+
+.topic-body{display:none;padding:0 14px 16px 52px;border-top:1px solid var(--border);}
+.topic-block.open .topic-body{display:block;}
+
+.cp-row{display:flex;align-items:flex-start;gap:9px;padding:7px 0;}
+.cp-check{width:15px;height:15px;margin-top:2px;flex-shrink:0;accent-color:var(--amber);cursor:pointer;}
+.cp-label{font-size:13px;flex:1;}
+.cp-label.done{color:var(--text-dim);text-decoration:line-through;text-decoration-color:var(--text-faint);}
+.cp-doubt-btn{background:none;border:none;color:var(--text-faint);font-size:13px;padding:0 2px;flex-shrink:0;}
+.cp-doubt-btn.active{color:var(--coral);}
+
+.sub-section{margin-top:16px;}
+.sub-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.sub-head h4{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--text-dim);text-transform:uppercase;margin:0;}
+.lock-note{font-size:11.5px;color:var(--text-faint);display:flex;align-items:center;gap:6px;padding:10px;background:var(--bg-elevated);border:1px dashed var(--border);}
+
+textarea.notes-area{
+  width:100%;min-height:64px;background:var(--bg-elevated);border:1px solid var(--border);
+  color:var(--text);font-family:var(--sans);font-size:12.5px;padding:9px;border-radius:2px;resize:vertical;
+}
+.save-hint{font-size:10px;color:var(--text-faint);margin-top:4px;}
+
+.case-study{background:var(--bg-elevated);border:1px solid var(--border);padding:12px 13px;margin-bottom:10px;}
+.case-study .cs-title{font-family:var(--mono);font-size:12.5px;color:var(--text);margin-bottom:5px;}
+.case-study .cs-prompt{font-size:12.5px;color:var(--text-dim);margin-bottom:9px;}
+
+.quiz-block{margin-top:6px;}
+.quiz-q{margin-bottom:14px;}
+.quiz-q .qtext{font-size:13px;margin-bottom:8px;}
+.quiz-opt{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:2px;margin-bottom:5px;cursor:pointer;font-size:12.5px;}
+.quiz-opt:hover{border-color:var(--amber-dim);}
+.quiz-opt input{margin-top:2px;accent-color:var(--amber);}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-glow);}
+.quiz-opt.incorrect{border-color:var(--coral);background:var(--coral-glow);}
+.quiz-explain{font-size:11.5px;color:var(--text-dim);margin-top:4px;padding:8px;background:var(--bg-elevated);border-left:2px solid var(--amber-dim);display:none;}
+.quiz-explain.show{display:block;}
+.quiz-score-badge{font-family:var(--mono);font-size:11px;padding:6px 10px;border-radius:2px;margin-top:10px;display:inline-block;}
+.quiz-score-badge.pass{background:var(--green-glow);color:var(--green);border:1px solid rgba(95,191,119,.3);}
+.quiz-score-badge.fail{background:var(--coral-glow);color:var(--coral);border:1px solid rgba(255,107,74,.3);}
+.attempt-table{width:100%;font-family:var(--mono);font-size:11px;margin-top:10px;border-collapse:collapse;}
+.attempt-table th{text-align:left;color:var(--text-faint);font-weight:400;padding:4px 6px;border-bottom:1px solid var(--border);}
+.attempt-table td{padding:4px 6px;border-bottom:1px solid var(--border);color:var(--text-dim);}
+.attempt-table td.pass{color:var(--green);}
+.attempt-table td.fail{color:var(--coral);}
+
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--border);
+  color:var(--text-dim);font-family:var(--mono);font-size:11px;letter-spacing:.03em;
+  padding:6px 11px;border-radius:2px;margin-bottom:10px;
+}
+.back-btn:hover{color:var(--amber);border-color:var(--amber-dim);}
+.breadcrumb{font-family:var(--mono);font-size:11px;color:var(--text-faint);margin-bottom:2px;}
+
+.doc-list{list-style:none;margin:0 0 10px;padding:0;}
+.doc-row{display:flex;align-items:center;gap:9px;padding:7px 9px;background:var(--bg-elevated);border:1px solid var(--border);margin-bottom:6px;font-size:12px;}
+.doc-row .doc-icon{font-size:13px;color:var(--text-dim);flex-shrink:0;}
+.doc-row .doc-name{flex:1;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.doc-row .doc-name:hover{text-decoration:underline;}
+.doc-row .doc-meta{font-family:var(--mono);font-size:10px;color:var(--text-faint);flex-shrink:0;}
+.doc-row .doc-remove{background:none;border:none;color:var(--text-faint);font-size:13px;flex-shrink:0;padding:0 2px;}
+.doc-row .doc-remove:hover{color:var(--coral);}
+.doc-upload-note{font-size:10px;color:var(--text-faint);margin-top:4px;}
+
+.project-card{background:var(--bg-elevated);border:1px solid var(--border);padding:12px 13px;margin-bottom:10px;}
+.project-card .pj-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px;}
+.project-card .pj-title{font-family:var(--mono);font-size:12.5px;color:var(--text);}
+.project-card .pj-desc{font-size:12.5px;color:var(--text-dim);margin-bottom:10px;}
+.status-toggle-group{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;}
+.status-chip{font-family:var(--mono);font-size:10px;letter-spacing:.02em;padding:3px 8px;border-radius:20px;border:1px solid var(--border);background:none;color:var(--text-faint);text-transform:uppercase;}
+.status-chip.sel-not_started.selected{border-color:var(--text-faint);color:var(--text-dim);background:var(--bg-panel);}
+.status-chip.sel-in_progress.selected{border-color:var(--amber-dim);color:var(--amber);background:var(--amber-glow);}
+.status-chip.sel-done.selected{border-color:rgba(95,191,119,.3);color:var(--green);background:var(--green-glow);}
+
+.resource-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.resource-chip{display:inline-flex;align-items:center;gap:5px;background:var(--bg-elevated);border:1px solid var(--border);padding:5px 10px;border-radius:20px;font-size:11.5px;color:var(--text-dim);}
+.resource-chip:hover{border-color:var(--amber-dim);color:var(--text);}
+.resource-chip .icon{font-size:11px;}
+.verify-note{font-size:10px;color:var(--text-faint);margin-top:6px;}
+
+.toast{
+  position:fixed;bottom:18px;right:18px;background:var(--bg-elevated);border:1px solid var(--amber-dim);
+  color:var(--amber);font-family:var(--mono);font-size:12px;padding:10px 16px;border-radius:2px;
+  z-index:100;opacity:0;transform:translateY(6px);transition:all .2s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0);}
+
+#import-file-input{display:none;}
+
+@media (max-width: 800px){
+  #sidebar{display:none;}
+  #main{padding:20px 16px 50px;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .topic-body{padding-left:16px;}
+}
+</style>
+</head>
+<body>
+
+<div id="ticker-bar"><div id="ticker-track"></div></div>
+
+<div id="app">
+  <nav id="sidebar">
+    <div class="brand">DESK // TRACKER<small>PM &amp; ML learning terminal</small></div>
+    <div class="nav-group">
+      <button class="nav-tab-btn" data-view="dashboard">◆ DASHBOARD</button>
+    </div>
+    <div class="nav-group">
+      <button class="nav-tab-btn" data-view="pm">▸ PM ROADMAP</button>
+      <div class="nav-modlist" id="nav-modlist-pm"></div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-tab-btn" data-view="ml">▸ ML ROADMAP</button>
+      <div class="nav-modlist" id="nav-modlist-ml"></div>
+    </div>
+  </nav>
+
+  <main id="main"></main>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="import-file-input" accept="application/json">
+<input type="file" id="topic-doc-input" multiple>
+
+<script>
+/* =========================================================
+   SEED DATA
+========================================================= */
+const PM_ROADMAP = {
+  key:'pm', label:'Product Management', color:'amber',
+  source:'https://www.scaler.com/blog/product-manager-roadmap/',
+  modules:[
+    { id:'pm-m1', num:1, title:'Product Thinking & Customer Empathy', topics:[
+      { id:'pm-t1', num:'1.1', title:'Product Thinking & Customer Empathy',
+        checkpoints:[
+          {id:'pm-t1-c1', label:'Pick one product you use regularly and study how people actually interact with it'},
+          {id:'pm-t1-c2', label:'Collect real user feedback from app reviews, Reddit/forums, and support channels'},
+          {id:'pm-t1-c3', label:'Build user personas and a customer journey map from what you found'},
+          {id:'pm-t1-c4', label:'Write Jobs-to-be-Done (JTBD) statements for the core problem'}
+        ],
+        caseStudies:[
+          {id:'pm-t1-cs1', title:'Product research case study', prompt:'Pick a product you use regularly (Spotify, Swiggy, Instagram, Notion, or similar). Read reviews and forum threads, then produce: user personas, a customer journey map, JTBD statements, and a documented list of recurring user problems.'}
+        ],
+        quiz:{ id:'pm-t1-quiz', questions:[
+          {q:'The Jobs-to-be-Done (JTBD) framework is primarily about understanding:', options:['A user\'s age, income, and demographics','The "job" a user is trying to get done, and what they "hire" a product to do for them','The engineering effort required to ship a feature','The marketing channel that acquired the user'], correctIndex:1, explanation:'JTBD reframes the problem around the underlying task or progress the user is trying to make, independent of demographics or the specific product used today.'},
+          {q:'Before writing a persona, the strongest first step is to:', options:['Guess based on your own assumptions about the user','Triangulate real signals — app reviews, forum discussions, and support tickets — for recurring complaints and unmet needs','Copy a persona template from the internet','Ask only your closest friends what they think'], correctIndex:1, explanation:'Personas built on real recurring signals (reviews, forums, support tickets) are far more reliable than ones built on assumption.'},
+          {q:'How does a customer journey map differ from a persona?', options:['They are the same thing','A persona describes who the user is; a journey map traces the steps, touchpoints, and emotions the user goes through to accomplish a task','A journey map is only used in marketing','A persona is only useful for engineers'], correctIndex:1, explanation:'A persona is a composite profile of a user type; a journey map is the sequence of steps and emotional highs/lows that user goes through toward a goal.'},
+          {q:'Why does "problem discovery" need to happen before jumping to a solution?', options:['It doesn\'t — solutions can be designed first','Solving the wrong problem well is still a failure; discovery confirms the problem is real and worth solving before committing build time','Discovery is only for junior PMs','It slows the team down for no benefit'], correctIndex:1, explanation:'Skipping discovery risks investing engineering time solving a problem that isn\'t real, isn\'t painful enough, or isn\'t shared by enough users.'}
+        ]},
+        resources:[
+          {title:'Intercom — "Jobs to be Done" Framework', url:'https://www.intercom.com/blog/using-jobs-to-be-done/', type:'article'},
+          {title:'Nielsen Norman Group — Personas 101', url:'https://www.nngroup.com/articles/persona/', type:'article'}
+        ], projects:[]}
+    ]},
+    { id:'pm-m2', num:2, title:'Strategy, Roadmapping & Prioritization', topics:[
+      { id:'pm-t2', num:'2.1', title:'Strategy, Roadmapping & Prioritization',
+        checkpoints:[
+          {id:'pm-t2-c1', label:'Organize the problems/ideas from Phase 1 into a single ranked backlog'},
+          {id:'pm-t2-c2', label:'Score the backlog using RICE or MoSCoW'},
+          {id:'pm-t2-c3', label:'Write one OKR (objective + measurable key results) for a high-priority problem'},
+          {id:'pm-t2-c4', label:'Build a roadmap showing what\'s now, what\'s next, and what\'s deliberately not now'}
+        ],
+        caseStudies:[
+          {id:'pm-t2-cs1', title:'Prioritized backlog and roadmap', prompt:'Using the backlog from your Phase 1 research, produce: a ranked/prioritized backlog, a RICE or MoSCoW assessment with your reasoning, one sample OKR, and a product roadmap across releases or quarters.'}
+        ],
+        quiz:{ id:'pm-t2-quiz', questions:[
+          {q:'In RICE scoring, what does the "Confidence" factor correct for?', options:['How much revenue a feature will generate','The reliability of your Reach, Impact, and Effort estimates, discounting scores built on weak evidence','Team morale','Nothing — it is optional'], correctIndex:1, explanation:'Confidence is a percentage multiplier that down-weights scores built on guesses rather than data, preventing false precision.'},
+          {q:'In MoSCoW prioritization, an item labeled "Could have" versus "Won\'t have" mainly differs in that:', options:['"Could have" items are nice-to-haves worth doing if capacity allows; "Won\'t have" items are explicitly excluded from this cycle','They mean the same thing','"Won\'t have" items are always the most urgent','MoSCoW has no such distinction'], correctIndex:0, explanation:'MoSCoW forces an explicit line between "if we have room" and "not in this cycle," which is what makes it useful for scoping.'},
+          {q:'A well-written OKR key result should be:', options:['Vague and aspirational, like "improve the product"','Specific and measurable, so you can objectively say whether it was hit','Set by engineering alone','Impossible to fail, to keep morale high'], correctIndex:1, explanation:'Key results need to be measurable outcomes (a number, a percentage, a rate) so progress and success are unambiguous.'},
+          {q:'A "Now / Next / Later" roadmap format is most useful for:', options:['Legal compliance filings','Communicating relative sequencing and confidence without over-committing to exact ship dates','Replacing the backlog entirely','Tracking individual engineer velocity'], correctIndex:1, explanation:'It signals priority and rough time horizon while being explicit that "Later" items carry lower confidence than fixed dates would imply.'}
+        ]},
+        resources:[
+          {title:'Intercom — RICE Scoring Model', url:'https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/', type:'article'},
+          {title:'ProductPlan — MoSCoW Prioritization', url:'https://www.productplan.com/glossary/moscow-prioritization/', type:'article'},
+          {title:'Google re:Work — Guide to OKRs', url:'https://rework.withgoogle.com/en/guides/set-goals-with-okrs', type:'article'}
+        ], projects:[]}
+    ]},
+    { id:'pm-m3', num:3, title:'Analytics, SQL & Metrics', topics:[
+      { id:'pm-t3', num:'3.1', title:'Analytics, SQL & Metrics',
+        checkpoints:[
+          {id:'pm-t3-c1', label:'Define a success metric for each feature you prioritized (activation, retention, conversion, etc.)'},
+          {id:'pm-t3-c2', label:'Write basic SQL: filter, join, group, and aggregate product data'},
+          {id:'pm-t3-c3', label:'Build a metrics dashboard or short analysis report'},
+          {id:'pm-t3-c4', label:'Run a basic A/B test comparison exercise and interpret the result'}
+        ],
+        caseStudies:[
+          {id:'pm-t3-cs1', title:'Metrics dashboard or analysis report', prompt:'For one feature from your roadmap, define the success metric, write the SQL you\'d use to pull the data, sketch a simple dashboard/report, and describe an A/B test you\'d run to validate the change.'}
+        ],
+        quiz:{ id:'pm-t3-quiz', questions:[
+          {q:'A North Star metric differs from an input metric mainly in that:', options:['North Star is a high-level outcome the whole team rallies around; input metrics are the levers a team directly controls that feed into it','They are the same thing','Input metrics are always financial','North Star metrics never change'], correctIndex:0, explanation:'The North Star is the outcome the business cares about; input metrics are the specific, controllable levers a team can move to influence it.'},
+          {q:'In SQL, GROUP BY is primarily used to:', options:['Delete duplicate rows','Aggregate rows sharing a key into per-group summary statistics (e.g. average order value per city)','Sort a table alphabetically','Join two unrelated tables'], correctIndex:1, explanation:'GROUP BY is the standard way to compute per-category summaries — count, sum, average — grouped by a shared key.'},
+          {q:'A result from an A/B test is "statistically significant." This means:', options:['The result is definitely permanent and will never change','Assuming there\'s no real difference between variants, an effect this large would be unlikely to occur by chance alone','The sample size was large enough to be free of any bias','The business impact is automatically large'], correctIndex:1, explanation:'Statistical significance is about ruling out chance as the likely explanation — it says nothing about practical/business significance on its own.'},
+          {q:'Why is "number of signups" often a weak standalone success metric?', options:['Signups are never trackable','It can be optimized in isolation (a vanity metric) without moving the outcome that actually matters, like paid conversion or retention','Signups are too hard to measure','There is no risk at all'], correctIndex:1, explanation:'A metric optimized in isolation can inflate without the underlying business outcome improving — a classic vanity-metric trap.'}
+        ]},
+        resources:[
+          {title:'Mode Analytics — SQL Tutorial', url:'https://mode.com/sql-tutorial/', type:'article'},
+          {title:'Optimizely — A/B Testing Guide', url:'https://www.optimizely.com/optimization-glossary/ab-testing/', type:'article'}
+        ], projects:[]}
+    ]},
+    { id:'pm-m4', num:4, title:'Agile, Stakeholders & Delivery', topics:[
+      { id:'pm-t4', num:'4.1', title:'Agile, Stakeholders & Delivery',
+        checkpoints:[
+          {id:'pm-t4-c1', label:'Write a full PRD: problem, proposed solution, expected outcomes, requirements & constraints'},
+          {id:'pm-t4-c2', label:'Convert the PRD into user stories with acceptance criteria'},
+          {id:'pm-t4-c3', label:'Build a prioritized sprint backlog from those stories'},
+          {id:'pm-t4-c4', label:'Learn the agile ceremonies: sprint planning, backlog grooming, standups, release cycles'},
+          {id:'pm-t4-c5', label:'Get comfortable discussing APIs and technical constraints/dependencies with engineers'}
+        ],
+        caseStudies:[
+          {id:'pm-t4-cs1', title:'Product Requirement Document (PRD)', prompt:'Pick one feature from your roadmap and write a full PRD: the problem being solved, proposed solution, expected outcomes, and requirements/constraints. Then convert it into user stories with acceptance criteria and a prioritized sprint backlog.'}
+        ],
+        quiz:{ id:'pm-t4-quiz', questions:[
+          {q:'A good acceptance criterion is best written as:', options:['"Make it better"','A testable, specific condition (e.g. "user sees an error toast if the file exceeds 10MB")','An engineering implementation detail','A vague adjective like "fast"'], correctIndex:1, explanation:'Acceptance criteria should be observable and testable so both PM and QA can verify the story is truly done.'},
+          {q:'The main purpose of sprint planning is to:', options:['Assign blame for missed deadlines','Agree as a team on what work is achievable and committed to for the upcoming sprint','Replace the product roadmap entirely','Skip writing any documentation'], correctIndex:1, explanation:'Sprint planning aligns the team on a realistic, shared commitment for the sprint based on capacity and priority.'},
+          {q:'Backlog grooming (refinement) is primarily meant to:', options:['Delete all old backlog items automatically','Keep the backlog clear, estimated, and ready so the next sprint\'s planning goes smoothly','Only happen once a year','Replace user interviews'], correctIndex:1, explanation:'Regular grooming keeps backlog items well-defined and appropriately sized before they\'re pulled into a sprint.'},
+          {q:'Why should a PM be comfortable discussing APIs and technical constraints, even without coding?', options:['To replace the engineering team','To scope work realistically, ask sharper questions, and evaluate technical trade-offs credibly with engineers','APIs are irrelevant to PM work','It is required by law'], correctIndex:1, explanation:'Enough technical fluency to discuss dependencies and constraints helps a PM scope work and negotiate trade-offs with engineering.'}
+        ]},
+        resources:[
+          {title:'Atlassian — How to Write a Good PRD', url:'https://www.atlassian.com/agile/product-management/requirements', type:'article'},
+          {title:'Atlassian Agile Coach — Scrum & Ceremonies', url:'https://www.atlassian.com/agile', type:'article'}
+        ], projects:[]}
+    ]},
+    { id:'pm-m5', num:5, title:'AI Product Management Fluency', topics:[
+      { id:'pm-t5', num:'5.1', title:'AI Product Management Fluency',
+        checkpoints:[
+          {id:'pm-t5-c1', label:'Pick a backlog problem that was deprioritized because it needed too much manual effort, content, or personalization'},
+          {id:'pm-t5-c2', label:'Research similar AI features already shipped (chatbots, recommenders, copilots, AI search)'},
+          {id:'pm-t5-c3', label:'Write an AI feature proposal: the feature, problem, user flow, data/inputs required, failure scenarios, and metrics'},
+          {id:'pm-t5-c4', label:'Get familiar with prompts, hallucinations, context windows, model limitations, and AI safety'}
+        ],
+        caseStudies:[
+          {id:'pm-t5-cs1', title:'AI feature proposal', prompt:'Pick a backlog problem that was too manual to solve before. Write an AI feature proposal covering: the feature, the problem it solves, the user flow, data/inputs required, possible failure scenarios, and the metrics you\'d track after launch.'}
+        ],
+        quiz:{ id:'pm-t5-quiz', questions:[
+          {q:'A "hallucination" in an AI feature refers to:', options:['The model running slowly','The model generating confident-sounding output that is factually wrong or unsupported by its inputs','A UI rendering bug','A network timeout'], correctIndex:1, explanation:'Hallucination is when a model produces plausible-sounding but incorrect or fabricated content — a key risk to plan for in any AI feature.'},
+          {q:'Why does an AI feature proposal need explicit "failure scenarios," unlike a typical feature spec?', options:['It doesn\'t — failure scenarios are optional for AI features','AI outputs are probabilistic and can fail in ways deterministic software doesn\'t (wrong answers, bias, hallucination), so those failure modes need designed handling','AI features never fail','Failure scenarios are only an engineering concern'], correctIndex:1, explanation:'Because AI outputs are probabilistic, product design must anticipate wrong or unsafe outputs and design graceful handling, not just the happy path.'},
+          {q:'A model\'s "context window" refers to:', options:['The physical screen size of the device','The amount of text/information the model can consider at once when generating a response','The model\'s training budget','The number of users it can serve concurrently'], correctIndex:1, explanation:'The context window is the limited amount of input (and prior conversation) the model can actually attend to when producing an answer.'},
+          {q:'When proposing an AI feature, what matters most beyond a good demo?', options:['Nothing — a good demo is sufficient','How it performs on realistic, messy inputs, its failure modes, and how success will be measured post-launch','How impressive it looks to leadership','The number of parameters in the model'], correctIndex:1, explanation:'Demos are curated by nature; a real proposal needs to address real-world input variability, failure handling, and post-launch measurement.'}
+        ]},
+        resources:[
+          {title:'Anthropic — Prompting & Model Documentation', url:'https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview', type:'article'},
+          {title:'Lenny\'s Newsletter — AI Product Management', url:'https://www.lennysnewsletter.com/', type:'article'}
+        ], projects:[]}
+    ]},
+    { id:'pm-m6', num:6, title:'Portfolio & Case Studies', topics:[
+      { id:'pm-t6', num:'6.1', title:'Portfolio & Case Studies',
+        checkpoints:[
+          {id:'pm-t6-c1', label:'Write an end-to-end case study covering research, prioritization, roadmap, metrics, PRD, and the AI proposal'},
+          {id:'pm-t6-c2', label:'Write a product teardown: what works, what could be improved, and data-backed recommendations'},
+          {id:'pm-t6-c3', label:'Assemble your portfolio checklist: teardown, case study, roadmap, PRD/spec, AI proposal'}
+        ],
+        caseStudies:[
+          {id:'pm-t6-cs1', title:'Product manager portfolio', prompt:'Pull together everything from Phases 1–5 into one end-to-end case study, and write a separate product teardown of a product you didn\'t use in your case study. Assemble both into a portfolio checklist.'}
+        ],
+        quiz:{ id:'pm-t6-quiz', questions:[
+          {q:'A strong product teardown is distinguished from a casual product review mainly by:', options:['Being longer','Backing its "what could be improved" recommendations with data or evidence rather than personal opinion alone','Only listing UI complaints','Avoiding any criticism of the product'], correctIndex:1, explanation:'A teardown that grounds its recommendations in data or research reads as PM-level analysis rather than casual opinion.'},
+          {q:'What makes an end-to-end case study more compelling to an interviewer than a list of separate exercises?', options:['It shows the connected reasoning across discovery, prioritization, execution, and measurement — the actual PM workflow, not just isolated deliverables','It is always longer','It requires no metrics','It avoids discussing trade-offs'], correctIndex:0, explanation:'Interviewers want to see how you reason through a problem end-to-end, connecting research to prioritization to execution to measurement.'},
+          {q:'In the portfolio checklist, why include an AI feature proposal alongside more traditional PM artifacts?', options:['It is not necessary in 2026','It demonstrates fluency with a skill increasingly expected of modern PMs, per current industry trends','It replaces the need for a PRD','AI proposals require no PM skill'], correctIndex:1, explanation:'AI fluency is called out explicitly as a growing expectation for PMs, so including it in a portfolio signals you\'re current with the role\'s evolution.'},
+          {q:'A product teardown that only lists surface UI complaints, with no mention of business or user outcomes, is weak mainly because:', options:['UI feedback is never useful','It stays at a cosmetic level without connecting observations to user problems or business impact, which is what a PM is evaluated on','Teardowns should never mention UI','It is too short'], correctIndex:1, explanation:'PM-level teardowns connect observations to underlying user problems and business impact, not just surface polish.'}
+        ]},
+        resources:[
+          {title:'Exponent — PM Portfolio Guide', url:'https://www.tryexponent.com/blog', type:'article'},
+          {title:'Notion — Portfolio & Case Study Templates', url:'https://www.notion.so/templates/category/portfolio', type:'article'}
+        ], projects:[]}
+    ]}
+  ]
+};
+
+const ML_ROADMAP = {
+  key:'ml', label:'Machine Learning', color:'amber',
+  source:'https://www.scaler.com/blog/machine-learning-roadmap/',
+  modules:[
+    { id:'ml-m1', num:1, title:'Python, Math & Data Foundations', topics:[
+      { id:'ml-t1', num:'1.1', title:'Python, Math & Data Foundations',
+        checkpoints:[
+          {id:'ml-t1-c1', label:'Python fluency: functions, list comprehensions, file/error handling, OOP basics'},
+          {id:'ml-t1-c2', label:'NumPy for arrays; Pandas head(), info(), describe(), isnull(), groupby(), value_counts()'},
+          {id:'ml-t1-c3', label:'Visualize distributions with Matplotlib/Seaborn'},
+          {id:'ml-t1-c4', label:'Linear algebra, probability, statistics, and gradient descent at an intuitive level'}
+        ],
+        caseStudies:[
+          {id:'ml-t1-cs1', title:'Analyze and visualize a dataset', prompt:'Load a CSV dataset relevant to your work (e.g. an OHLC or fundamentals export), clean missing values, visualize the key distributions, and write a short notebook explaining what you observed.'}
+        ],
+        quiz:{ id:'ml-t1-quiz', questions:[
+          {q:'Gradient descent updates a model\'s parameters by:', options:['Randomly guessing new values each step','Moving parameters in the direction that reduces the loss function, scaled by the learning rate','Deleting parameters that look wrong','Sorting parameters by size'], correctIndex:1, explanation:'Gradient descent follows the negative gradient of the loss to iteratively reduce error, with the learning rate controlling step size.'},
+          {q:'Before modeling, checking isnull() and dtypes on a dataframe is important mainly because:', options:['It is a purely cosmetic step','Missing values and incorrect data types can silently break or bias a model if not handled first','pandas requires it to run at all','It slows down the workflow unnecessarily'], correctIndex:1, explanation:'Unhandled missing values or wrong dtypes are among the most common causes of silent modeling bugs.'},
+          {q:'In ML, "features" are typically represented as:', options:['Plain English sentences only','Vectors/matrices of numbers, so linear algebra operations can be applied to them','Audio files exclusively','Always images'], correctIndex:1, explanation:'Numerical vector/matrix representations are what allow models to apply linear algebra operations (dot products, transformations) to data.'},
+          {q:'A learning rate that is set far too high typically causes training to:', options:['Converge instantly to the optimum','Overshoot the minimum and potentially diverge instead of converging smoothly','Have no effect on training','Always improve accuracy'], correctIndex:1, explanation:'Too large a learning rate causes updates to overshoot the minimum, which can make loss oscillate or diverge instead of decreasing steadily.'}
+        ]},
+        resources:[
+          {title:'pandas — Official User Guide', url:'https://pandas.pydata.org/docs/user_guide/index.html', type:'article'},
+          {title:'Scaler — Python Tutorial', url:'https://www.scaler.com/topics/python/', type:'article'},
+          {title:'3Blue1Brown — Essence of Linear Algebra (YouTube)', url:'https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab', type:'video'}
+        ], projects:[
+          {id:'ml-t1-pj1', title:'Analyze and visualize a dataset', description:'Load a CSV dataset (e.g. OHLC or fundamentals data you already track), clean missing values, visualize the key distributions, and write a short notebook explaining your observations — the Step 1 milestone from the roadmap.'}
+        ]}
+    ]},
+    { id:'ml-m2', num:2, title:'Core Machine Learning Algorithms', topics:[
+      { id:'ml-t2', num:'2.1', title:'Core Machine Learning Algorithms',
+        checkpoints:[
+          {id:'ml-t2-c1', label:'Supervised learning: linear regression and logistic regression fundamentals'},
+          {id:'ml-t2-c2', label:'Unsupervised learning: K-Means clustering and PCA'},
+          {id:'ml-t2-c3', label:'Bias-variance tradeoff, cross-validation, and regularization'},
+          {id:'ml-t2-c4', label:'Train and compare at least three models on the same dataset'}
+        ],
+        caseStudies:[
+          {id:'ml-t2-cs1', title:'Train and compare ML models', prompt:'Train at least three models (e.g. logistic regression, decision tree, random forest) on one dataset you care about, compare them using accuracy/F1/RMSE as appropriate, and explain why one outperforms the others.'}
+        ],
+        quiz:{ id:'ml-t2-quiz', questions:[
+          {q:'Logistic regression outputs are best interpreted as:', options:['Raw dollar predictions','A probability that the outcome belongs to the positive class, via the sigmoid of a linear combination of features','Always exactly 0 or 1','Unbounded real numbers with no interpretation'], correctIndex:1, explanation:'The sigmoid squashes the linear combination into (0,1), interpreted as a class probability, then thresholded for a final decision.'},
+          {q:'Explain the bias-variance tradeoff in one sentence suitable for an interview.', options:['Bias and variance are unrelated concepts','As model complexity increases, bias tends to decrease while variance tends to increase, and the goal is to minimize their combined error on unseen data','Bias always increases with more data','Variance only matters for linear models'], correctIndex:1, explanation:'Overly simple models underfit (high bias), overly complex models overfit (high variance) — the sweet spot minimizes total generalization error.'},
+          {q:'K-means clustering requires you to specify in advance:', options:['The exact cluster labels','The number of clusters (k)','The correlation matrix','The p-value threshold'], correctIndex:1, explanation:'K-means requires choosing k upfront; the elbow method or silhouette score can help pick a reasonable value.'},
+          {q:'Why compare models using more than just accuracy?', options:['Accuracy is always sufficient','Accuracy can be misleading, especially on imbalanced data, so metrics like F1, RMSE, or ROC-AUC give a fuller picture depending on the problem','It is not necessary, ever','Other metrics are harder to compute for no benefit'], correctIndex:1, explanation:'A single metric like accuracy can hide poor performance on the class or error type that actually matters — the right metric depends on the problem.'}
+        ]},
+        resources:[
+          {title:'scikit-learn — User Guide', url:'https://scikit-learn.org/stable/user_guide.html', type:'article'},
+          {title:'StatQuest with Josh Starmer (YouTube)', url:'https://www.youtube.com/@statquest', type:'video'}
+        ], projects:[
+          {id:'ml-t2-pj1', title:'Train and compare three models', description:'Train logistic regression, a decision tree, and a random forest on one dataset (e.g. predicting up/down close from COT positioning), compare them with the right metric, and write up which won and why.'}
+        ]}
+    ]},
+    { id:'ml-m3', num:3, title:'Feature Engineering, Evaluation & Model Selection', topics:[
+      { id:'ml-t3', num:'3.1', title:'Feature Engineering, Evaluation & Model Selection',
+        checkpoints:[
+          {id:'ml-t3-c1', label:'Feature engineering: missing values, categorical encoding, scaling, date/time features'},
+          {id:'ml-t3-c2', label:'Choose the right evaluation metric for the problem (precision/recall/F1/ROC-AUC vs MAE/RMSE/R²)'},
+          {id:'ml-t3-c3', label:'Cross-validation and spotting data leakage'},
+          {id:'ml-t3-c4', label:'Explainability basics with SHAP or LIME'}
+        ],
+        caseStudies:[
+          {id:'ml-t3-cs1', title:'Build a reliable ML pipeline', prompt:'Build a scikit-learn Pipeline that includes preprocessing, model training, cross-validation, and evaluation on a held-out test set — the Step 3 milestone. Use a dataset you already work with.'}
+        ],
+        quiz:{ id:'ml-t3-quiz', questions:[
+          {q:'"Data leakage" refers to:', options:['A memory management bug','Information from outside the training set (often from the future or the test set) accidentally influencing training, inflating apparent performance','Losing data during a database backup','A type of missing data'], correctIndex:1, explanation:'Leakage makes a model look excellent in notebooks but fail in production, because it was inadvertently trained on information it wouldn\'t have at prediction time.'},
+          {q:'On a highly imbalanced dataset, why is accuracy often a misleading primary metric?', options:['Accuracy cannot be computed on imbalanced data','A model that always predicts the majority class can score very high accuracy while being useless for the minority class that actually matters','Accuracy is always the best choice regardless','Imbalance never affects accuracy'], correctIndex:1, explanation:'On a 99%/1% split, always predicting the majority class yields 99% accuracy despite catching zero minority-class cases — precision/recall/F1 tell the real story.'},
+          {q:'Cross-validation is primarily used to:', options:['Speed up training','Estimate how well a model generalizes by testing it across multiple different train/validation splits of the data','Replace the need for a test set entirely','Visualize feature importance'], correctIndex:1, explanation:'By rotating which data is held out across several folds, cross-validation gives a more robust generalization estimate than a single train/test split.'},
+          {q:'SHAP values are primarily used to:', options:['Speed up model training','Explain how much each feature contributed to a specific model prediction','Automatically clean missing data','Replace cross-validation'], correctIndex:1, explanation:'SHAP attributes a prediction\'s output back to each input feature\'s contribution, which is central to model explainability.'}
+        ]},
+        resources:[
+          {title:'scikit-learn — Pipeline & ColumnTransformer', url:'https://scikit-learn.org/stable/modules/compose.html', type:'article'},
+          {title:'SHAP — Documentation', url:'https://shap.readthedocs.io/en/latest/', type:'article'}
+        ], projects:[
+          {id:'ml-t3-pj1', title:'Build a leakage-safe pipeline', description:'Build a scikit-learn Pipeline (preprocessing → model → cross-validation → held-out test evaluation) on a dataset you track, and explicitly check it for time-based data leakage.'}
+        ]}
+    ]},
+    { id:'ml-m4', num:4, title:'Advanced ML, Deep Learning, NLP & CV', topics:[
+      { id:'ml-t4', num:'4.1', title:'Advanced ML, Deep Learning, NLP & Computer Vision',
+        checkpoints:[
+          {id:'ml-t4-c1', label:'Neural network basics: layers, activations, backprop, optimizers, dropout'},
+          {id:'ml-t4-c2', label:'CNNs for computer vision: convolutions, pooling, transfer learning'},
+          {id:'ml-t4-c3', label:'Transformers & NLP: attention, and the BERT (encoder) vs GPT (decoder) distinction'},
+          {id:'ml-t4-c4', label:'Know when tree-based ensembles (XGBoost/LightGBM) beat deep learning on tabular data'}
+        ],
+        caseStudies:[
+          {id:'ml-t4-cs1', title:'Fine-tune or transfer-learn a model', prompt:'Fine-tune a pre-trained model, or train a CNN using transfer learning (e.g. ResNet/EfficientNet) on a small image or text dataset, and explain the evaluation results — the Step 4 milestone.'}
+        ],
+        quiz:{ id:'ml-t4-quiz', questions:[
+          {q:'Without any nonlinear activation functions, a deep neural network with many layers would behave mathematically like:', options:['A far more powerful model than with nonlinearity','A single linear transformation, no matter how many layers are stacked','An unsolvable model','A random number generator'], correctIndex:1, explanation:'Stacked linear layers collapse into one linear function; nonlinearity is what lets depth model complex, non-linear relationships.'},
+          {q:'Transfer learning is useful mainly because it lets you:', options:['Avoid ever evaluating your model','Start from a model already trained on a large dataset and adapt it to your smaller task, instead of training from scratch','Skip labeling any data at all','Guarantee 100% accuracy'], correctIndex:1, explanation:'Reusing learned representations from a large pretraining dataset is far more data- and compute-efficient than training a deep model from scratch.'},
+          {q:'BERT and GPT differ mainly in that:', options:['They are identical architectures with different names','BERT is encoder-based and suited to understanding/classification tasks; GPT is decoder-based and suited to text generation','BERT only works on images','GPT cannot be fine-tuned'], correctIndex:1, explanation:'BERT\'s encoder architecture excels at understanding tasks (classification, extraction); GPT\'s decoder architecture is built for generating text.'},
+          {q:'Why do tree-based ensembles like XGBoost often outperform deep learning on structured/tabular business data?', options:['Deep learning is always worse everywhere','Tabular data often lacks the scale and spatial/sequential structure that deep learning exploits, while boosted trees handle mixed feature types and smaller datasets very well','XGBoost is a type of neural network','There is no real difference in practice'], correctIndex:1, explanation:'Deep learning shines with large-scale data with spatial/sequential structure (images, text); on smaller structured tabular datasets, boosted trees are frequently the stronger, easier-to-tune choice.'}
+        ]},
+        resources:[
+          {title:'Hugging Face — LLM Course', url:'https://huggingface.co/learn/llm-course/chapter1/1', type:'article'},
+          {title:'3Blue1Brown — Neural Networks (YouTube)', url:'https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi', type:'video'}
+        ], projects:[
+          {id:'ml-t4-pj1', title:'Transfer-learn on a small dataset', description:'Fine-tune a pre-trained model (e.g. a small BERT model on text, or ResNet on images) on a small dataset relevant to your work, and write up the evaluation results and where it struggles.'}
+        ]}
+    ]},
+    { id:'ml-m5', num:5, title:'Model Deployment & MLOps', topics:[
+      { id:'ml-t5', num:'5.1', title:'Model Deployment & MLOps',
+        checkpoints:[
+          {id:'ml-t5-c1', label:'Pick the right deployment framework: Streamlit/Gradio for demos, FastAPI for production APIs'},
+          {id:'ml-t5-c2', label:'Containerize a model with Docker'},
+          {id:'ml-t5-c3', label:'Track experiments with MLflow and version data/models with DVC'},
+          {id:'ml-t5-c4', label:'Understand monitoring basics: Prometheus/Grafana, latency, drift'}
+        ],
+        caseStudies:[
+          {id:'ml-t5-cs1', title:'Deploy a model as an API', prompt:'Deploy a trained scikit-learn model as a FastAPI endpoint, containerize it with Docker, and track the experiment using MLflow — the Step 5 milestone.'}
+        ],
+        quiz:{ id:'ml-t5-quiz', questions:[
+          {q:'Docker mainly solves the problem of:', options:['Slow internet connections','A model working on your machine but failing elsewhere due to dependency/environment mismatches, by packaging the model, dependencies, and runtime into a reproducible container','Writing SQL queries','Labeling training data'], correctIndex:1, explanation:'Containerizing dependencies and runtime eliminates "works on my machine" failures when deploying elsewhere.'},
+          {q:'MLflow is primarily used to:', options:['Serve web pages','Track experiment parameters, metrics, and artifacts, and manage a model registry across versions','Clean missing data automatically','Replace Docker entirely'], correctIndex:1, explanation:'MLflow gives a systematic record of what was run, with what settings, and what result — essential once you\'ve trained more than a couple of models.'},
+          {q:'FastAPI is generally preferred over Streamlit for:', options:['Quick stakeholder demos','Production-ready model serving with structured, documented, scalable APIs','There is no meaningful difference','Only for computer vision models'], correctIndex:1, explanation:'Streamlit/Gradio are best for fast interactive demos; FastAPI is built for production-grade, documented, scalable API serving.'},
+          {q:'Monitoring a deployed model for "drift" matters because:', options:['Drift never actually happens','The real-world input distribution can shift over time away from training data, silently degrading performance even with no code changes','Only untrained models can drift','Drift only affects image models'], correctIndex:1, explanation:'Data or concept drift is a classic reason a model\'s live performance degrades gradually without any code change — a key thing to monitor for.'}
+        ]},
+        resources:[
+          {title:'FastAPI — Official Documentation', url:'https://fastapi.tiangolo.com/', type:'article'},
+          {title:'MLflow — Documentation', url:'https://mlflow.org/docs/latest/index.html', type:'article'}
+        ], projects:[
+          {id:'ml-t5-pj1', title:'Deploy and track one model', description:'Take a model you\'ve already trained, wrap it in a FastAPI endpoint, containerize it with Docker, and log the run in MLflow — the Step 5 milestone from the roadmap.'}
+        ]}
+    ]},
+    { id:'ml-m6', num:6, title:'ML Projects for Your Portfolio', topics:[
+      { id:'ml-t6', num:'6.1', title:'ML Projects for Your Portfolio',
+        checkpoints:[
+          {id:'ml-t6-c1', label:'Ship one classical ML project end-to-end (data → model → evaluation → deployment)'},
+          {id:'ml-t6-c2', label:'Ship one deep learning or NLP project'},
+          {id:'ml-t6-c3', label:'Ship one deployed/MLOps project with CI/CD'},
+          {id:'ml-t6-c4', label:'Write proper documentation: README, problem statement, dataset source, metrics, limitations'}
+        ],
+        caseStudies:[
+          {id:'ml-t6-cs1', title:'Publish 3–4 complete ML projects', prompt:'Plan (or list, if already built) at least three portfolio projects — one classical ML, one deep learning/NLP, and one deployed/MLOps project — each with a README covering problem statement, dataset source, approach, metrics, and limitations.'}
+        ],
+        quiz:{ id:'ml-t6-quiz', questions:[
+          {q:'A strong ML project README should include:', options:['Only the final accuracy number','Problem statement, dataset source, approach, metrics, model limitations, and a deployment link if possible','Nothing — the code speaks for itself','A list of every library installed'], correctIndex:1, explanation:'Reviewers need the framing and reasoning, not just the artifact — a good README tells the story of the project end-to-end.'},
+          {q:'Why is a portfolio of "notebooks only" (with no write-up) considered weak?', options:['Notebooks are never useful','Without explanation of reasoning, decisions, and results, a reviewer can\'t tell what you understood versus what you copied','Notebooks are too short','It is actually the strongest format'], correctIndex:1, explanation:'A raw notebook without narrative doesn\'t demonstrate judgment — the reasoning behind choices matters as much as the code itself.'},
+          {q:'The most effective way to use Kaggle for learning (not just competing) is to:', options:['Only check the leaderboard rank','Read top notebooks, reproduce their preprocessing steps, then modify one thing at a time while tracking what changed the metric and why','Copy a winning submission and submit it unchanged','Avoid reading other people\'s notebooks entirely'], correctIndex:1, explanation:'Treating Kaggle as a learning system — reproducing and then deliberately modifying — builds real understanding, not just a leaderboard score.'},
+          {q:'A deployment link in a portfolio project mainly demonstrates:', options:['Nothing beyond the model\'s accuracy','That you can take a model beyond a notebook into something usable — a skill distinct from and complementary to modeling itself','That the model has no limitations','That the project used the largest possible dataset'], correctIndex:1, explanation:'Deployment shows the "last mile" skill of making a model actually usable — something a notebook alone cannot demonstrate.'}
+        ]},
+        resources:[
+          {title:'Kaggle — Datasets & Notebooks', url:'https://www.kaggle.com/datasets', type:'article'},
+          {title:'GitHub Docs — Guides', url:'https://docs.github.com/en', type:'article'}
+        ], projects:[
+          {id:'ml-t6-pj1', title:'Ship one small end-to-end project', description:'Pick one small, real problem from your own fundamental tracking work and take it fully end-to-end: clean data, train a model, evaluate it properly, and write a README as if someone else needed to understand it.'}
+        ]}
+    ]},
+    { id:'ml-m7', num:7, title:'Continuous Learning, LLMs & Specialization', topics:[
+      { id:'ml-t7', num:'7.1', title:'Continuous Learning, LLMs & Specialization',
+        checkpoints:[
+          {id:'ml-t7-c1', label:'Understand prompting, embeddings, vector databases, and RAG at a working level'},
+          {id:'ml-t7-c2', label:'Know when fine-tuning (PEFT/LoRA) is needed versus prompting alone'},
+          {id:'ml-t7-c3', label:'Get familiar with the Hugging Face ecosystem: transformers, datasets, tokenizers'},
+          {id:'ml-t7-c4', label:'Learn generation evaluation: ROUGE/BLEU/BERTScore and hallucination checks'}
+        ],
+        caseStudies:[
+          {id:'ml-t7-cs1', title:'Build a RAG question-answering system', prompt:'Build a RAG application that answers questions from a custom set of documents (e.g. your own fundamental tracking notes), including an evaluation step for answer quality and hallucination risk — the Step 7 milestone.'}
+        ],
+        quiz:{ id:'ml-t7-quiz', questions:[
+          {q:'Retrieval-Augmented Generation (RAG) mainly solves the problem of:', options:['Making a model run faster','Letting an LLM answer using private or up-to-date external documents it wasn\'t trained on, by retrieving relevant context at query time','Removing the need for any evaluation','Making training data unnecessary'], correctIndex:1, explanation:'RAG connects a model to external documents at query time, so it can ground answers in private or current knowledge beyond its training data.'},
+          {q:'Fine-tuning (e.g. with LoRA/PEFT) is most appropriate when:', options:['You just need the model to follow a new instruction once','The desired behavior, tone, or domain adaptation genuinely can\'t be achieved through prompting or retrieval alone','You want to avoid using any prompts at all','Fine-tuning is always the first thing to try'], correctIndex:1, explanation:'Prompting and RAG solve many problems more cheaply; fine-tuning is reserved for cases where behavior or domain adaptation needs to be baked into the weights.'},
+          {q:'A vector database is primarily used in LLM applications to:', options:['Store user passwords','Store embeddings so that semantically similar pieces of text can be retrieved quickly via similarity search','Replace SQL databases entirely','Train the model from scratch'], correctIndex:1, explanation:'Vector databases index embeddings for fast nearest-neighbor retrieval, which is the backbone of a RAG system\'s retrieval step.'},
+          {q:'Hallucination checks matter in generation evaluation because:', options:['They are only relevant for image models','A generated answer can sound fluent and confident while being factually unsupported by the retrieved context, so fluency alone isn\'t a quality signal','Fluent text is always factually correct','Hallucination cannot be measured'], correctIndex:1, explanation:'Fluency and factual grounding are separate axes — a model can be fluent and wrong, so evaluation needs an explicit check for unsupported claims.'}
+        ]},
+        resources:[
+          {title:'Hugging Face — LLM Course', url:'https://huggingface.co/learn/llm-course/chapter1/1', type:'article'},
+          {title:'Jay Alammar — The Illustrated Transformer', url:'https://jalammar.github.io/illustrated-transformer/', type:'article'},
+          {title:'LangChain — Documentation', url:'https://python.langchain.com/docs/introduction/', type:'article'}
+        ], projects:[
+          {id:'ml-t7-pj1', title:'Small RAG proof-of-concept', description:'Build a minimal RAG pipeline over a small set of your own documents (e.g. fundamental tracking notes or commentary archives), and check a handful of its answers by hand for hallucination.'}
+        ]}
+    ]}
+  ]
+};
+const ROADMAPS = { pm: PM_ROADMAP, ml: ML_ROADMAP };
+const QUIZ_CUTOFF = 80;
+
+/* =========================================================
+   STATE
+========================================================= */
+const STORAGE_KEY = 'pmml_tracker_state_v1';
+let state = loadState();
+let currentView = state.lastView || 'dashboard';
+let filterDoubtsOnly = { pm:false, ml:false };
+let openTopics = new Set();
+let quizDraftAnswers = {}; // topicId -> {qIndex: selectedOption}
+let quizRevealed = {}; // topicId -> bool (submitted this render pass)
+let pendingDocTopicId = null;
+let addSectionFormOpen = {}; // roadmapKey -> bool
+let addTopicFormOpen = {}; // moduleId -> bool
+let addCheckpointFormOpen = {}; // topicId -> bool
+
+function defaultState(){
+  return {
+    checkpoints:{}, // id -> 'done' | undefined
+    notes:{}, // id -> text
+    doubts:{}, // id -> true
+    caseAnswers:{}, // id -> text
+    quizAttempts:{}, // topicId -> [{date,score,total,pct}]
+    documents:{}, // topicId -> [{id,name,type,size,dataUrl,addedAt}]
+    projectStatus:{}, // projectId -> 'not_started'|'in_progress'|'done'
+    projectNotes:{}, // projectId -> text
+    manualCheck:{}, // topicId -> true|undefined — manual "I've done this" mark, independent of checkpoints
+    customModules:{ pm:[], ml:[] }, // roadmapKey -> [{id,title,order}]
+    customTopics:{ pm:{}, ml:{} }, // roadmapKey -> { moduleId -> [{id,title,order}] }
+    customCheckpoints:{}, // topicId -> [{id,label}]
+    lastView:'dashboard',
+    lastTopic:null
+  };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(defaultState(), parsed);
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+  catch(e){ showToast('Save failed — storage may be full'); return false; }
+}
+
+/* =========================================================
+   DERIVED DATA HELPERS
+========================================================= */
+function computeInsertOrder(orderedList, insertAfterId){
+  if(!orderedList.length) return 100;
+  if(insertAfterId === 'START' || !insertAfterId){
+    return orderedList[0].order / 2;
+  }
+  if(insertAfterId === 'END'){
+    return orderedList[orderedList.length-1].order + 100;
+  }
+  const idx = orderedList.findIndex(x => x.id === insertAfterId);
+  if(idx === -1) return orderedList[orderedList.length-1].order + 100;
+  const cur = orderedList[idx].order;
+  const next = orderedList[idx+1] ? orderedList[idx+1].order : cur + 200;
+  return (cur + next) / 2;
+}
+function getModulesOrdered(roadmapKey){
+  const seeded = ROADMAPS[roadmapKey].modules.map((m,i)=>({ ...m, order:(i+1)*100, custom:false }));
+  const custom = (state.customModules[roadmapKey]||[]).map(m=>({ ...m, custom:true, topics:[] }));
+  return [...seeded, ...custom].sort((a,b)=>a.order-b.order);
+}
+function getModuleTopicsOrdered(roadmapKey, mod){
+  const seeded = (mod.topics||[]).map((t,i)=>({ ...t, order:(i+1)*100, custom:false }));
+  const custom = ((state.customTopics[roadmapKey]||{})[mod.id]||[]).map(t=>({ ...t, custom:true }));
+  return [...seeded, ...custom].sort((a,b)=>a.order-b.order);
+}
+function mergeTopicExtras(topic){
+  const customCps = (state.customCheckpoints[topic.id]||[]).map(c=>({ ...c, custom:true }));
+  return {
+    ...topic,
+    checkpoints: [...(topic.checkpoints||[]).map(c=>({...c, custom:false})), ...customCps],
+    caseStudies: topic.caseStudies || [],
+    resources: topic.resources || [],
+    projects: topic.projects || [],
+    quiz: topic.quiz || { id: topic.id+'-quiz', questions:[] }
+  };
+}
+function addCustomModule(roadmapKey, title, insertAfterId){
+  const ordered = getModulesOrdered(roadmapKey);
+  const order = computeInsertOrder(ordered, insertAfterId);
+  const id = 'custom-mod-' + Date.now() + '-' + Math.random().toString(36).slice(2,6);
+  state.customModules[roadmapKey] = state.customModules[roadmapKey] || [];
+  state.customModules[roadmapKey].push({ id, title, order });
+  saveState();
+  return id;
+}
+function removeCustomModule(roadmapKey, moduleId){
+  state.customModules[roadmapKey] = (state.customModules[roadmapKey]||[]).filter(m=>m.id!==moduleId);
+  if(state.customTopics[roadmapKey]) delete state.customTopics[roadmapKey][moduleId];
+  saveState();
+}
+function addCustomTopic(roadmapKey, moduleId, title, insertAfterId){
+  const mod = getModulesOrdered(roadmapKey).find(m=>m.id===moduleId);
+  const ordered = mod ? getModuleTopicsOrdered(roadmapKey, mod) : [];
+  const order = computeInsertOrder(ordered, insertAfterId);
+  const id = 'custom-topic-' + Date.now() + '-' + Math.random().toString(36).slice(2,6);
+  state.customTopics[roadmapKey] = state.customTopics[roadmapKey] || {};
+  state.customTopics[roadmapKey][moduleId] = state.customTopics[roadmapKey][moduleId] || [];
+  state.customTopics[roadmapKey][moduleId].push({
+    id, title, order, checkpoints:[], caseStudies:[], resources:[], projects:[],
+    quiz:{ id: id+'-quiz', questions:[] }
+  });
+  saveState();
+  return id;
+}
+function removeCustomTopic(roadmapKey, moduleId, topicId){
+  if(state.customTopics[roadmapKey] && state.customTopics[roadmapKey][moduleId]){
+    state.customTopics[roadmapKey][moduleId] = state.customTopics[roadmapKey][moduleId].filter(t=>t.id!==topicId);
+  }
+  saveState();
+}
+function addCustomCheckpoint(topicId, label){
+  const id = 'custom-cp-' + Date.now() + '-' + Math.random().toString(36).slice(2,6);
+  state.customCheckpoints[topicId] = state.customCheckpoints[topicId] || [];
+  state.customCheckpoints[topicId].push({ id, label });
+  saveState();
+}
+function removeCustomCheckpoint(topicId, checkpointId){
+  state.customCheckpoints[topicId] = (state.customCheckpoints[topicId]||[]).filter(c=>c.id!==checkpointId);
+  saveState();
+}
+function findCustomTopicModuleId(roadmapKey, topicId){
+  const byModule = state.customTopics[roadmapKey] || {};
+  for(const moduleId in byModule){
+    if(byModule[moduleId].some(t=>t.id===topicId)) return moduleId;
+  }
+  return null;
+}
+
+function allTopics(roadmapKey){
+  const out = [];
+  getModulesOrdered(roadmapKey).forEach(m=>{
+    getModuleTopicsOrdered(roadmapKey, m).forEach(t=>{
+      out.push({ module:m, topic: mergeTopicExtras(t) });
+    });
+  });
+  return out;
+}
+function topicCheckpointStatus(topic){
+  const total = topic.checkpoints.length;
+  const done = topic.checkpoints.filter(c => state.checkpoints[c.id] === 'done').length;
+  return { total, done, pct: total ? Math.round(done/total*100) : 0, complete: total>0 && done===total };
+}
+function topicLatestAttempt(topic){
+  const attempts = state.quizAttempts[topic.quiz.id] || [];
+  return attempts.length ? attempts[attempts.length-1] : null;
+}
+function topicQuizStatus(topic){
+  const latest = topicLatestAttempt(topic);
+  if(!latest) return 'none';
+  return latest.pct >= QUIZ_CUTOFF ? 'strong' : 'weak';
+}
+function topicHasDoubt(topic){
+  if(state.doubts[topic.id]) return true;
+  return topic.checkpoints.some(c => state.doubts[c.id]);
+}
+function moduleProgress(roadmapKey, mod){
+  let total=0, done=0;
+  getModuleTopicsOrdered(roadmapKey, mod).forEach(t=>{
+    const merged = mergeTopicExtras(t);
+    const s = topicCheckpointStatus(merged);
+    total+=s.total; done+=s.done;
+  });
+  return total ? Math.round(done/total*100) : 0;
+}
+function roadmapProgress(roadmapKey){
+  const topics = allTopics(roadmapKey);
+  let total=0, done=0;
+  topics.forEach(({topic})=>{ const s = topicCheckpointStatus(topic); total+=s.total; done+=s.done; });
+  return total ? Math.round(done/total*100) : 0;
+}
+function roadmapCounts(roadmapKey){
+  const topics = allTopics(roadmapKey);
+  let strong=0, weak=0, doubts=0;
+  topics.forEach(({topic})=>{
+    const qs = topicQuizStatus(topic);
+    if(qs==='strong') strong++;
+    if(qs==='weak') weak++;
+    if(topicHasDoubt(topic)) doubts++;
+  });
+  return {strong, weak, doubts, totalTopics: topics.length};
+}
+
+/* =========================================================
+   RENDER: SHELL
+========================================================= */
+function renderAll(){
+  renderTicker();
+  renderSidebar();
+  renderMain();
+}
+function renderTicker(){
+  const pmPct = roadmapProgress('pm');
+  const mlPct = roadmapProgress('ml');
+  const pmC = roadmapCounts('pm');
+  const mlC = roadmapCounts('ml');
+  const parts = [
+    `<span>DESK//TRACKER</span>`,
+    `<span class="${pmPct>=50?'up':'dim'}">PM ${pmPct}%</span>`,
+    `<span class="${mlPct>=50?'up':'dim'}">ML ${mlPct}%</span>`,
+    `<span class="up">STRONG ${pmC.strong+mlC.strong}</span>`,
+    `<span class="down">WEAK ${pmC.weak+mlC.weak}</span>`,
+    `<span class="down">OPEN DOUBTS ${pmC.doubts+mlC.doubts}</span>`,
+    `<span class="dim">TOPICS ${pmC.totalTopics+mlC.totalTopics}</span>`,
+  ];
+  const track = document.getElementById('ticker-track');
+  track.innerHTML = parts.join('') + parts.join(''); // duplicate for seamless loop
+}
+function renderSidebar(){
+  document.querySelectorAll('.nav-tab-btn').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.view === currentView || (currentView.startsWith(btn.dataset.view) && btn.dataset.view!=='dashboard' && currentView!=='dashboard'));
+  });
+  ['pm','ml'].forEach(key=>{
+    const container = document.getElementById('nav-modlist-'+key);
+    const modules = getModulesOrdered(key);
+    container.innerHTML = modules.map((m,i)=>{
+      const pct = moduleProgress(key, m);
+      const isCurrent = currentView === key;
+      return `<button class="nav-mod-item ${isCurrent?'current':''}" data-jump-module="${m.id}" data-jump-view="${key}">${i+1}. ${escapeHtml(m.title)}<span class="pct">${pct}%</span></button>`;
+    }).join('');
+  });
+}
+function setView(view){
+  currentView = view;
+  state.lastView = view;
+  saveState();
+  renderAll();
+  window.scrollTo(0,0);
+}
+
+/* =========================================================
+   RENDER: MAIN ROUTER
+========================================================= */
+function renderMain(){
+  const main = document.getElementById('main');
+  if(currentView === 'dashboard'){
+    main.innerHTML = renderDashboardHtml();
+  } else if(currentView === 'pm' || currentView === 'ml'){
+    main.innerHTML = renderRoadmapHtml(currentView);
+  }
+  attachMainListeners();
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboardHtml(){
+  const pmPct = roadmapProgress('pm'), mlPct = roadmapProgress('ml');
+  const pmC = roadmapCounts('pm'), mlC = roadmapCounts('ml');
+  const totalStrong = pmC.strong+mlC.strong, totalWeak = pmC.weak+mlC.weak, totalDoubts = pmC.doubts+mlC.doubts;
+
+  let resumeHtml = '<p class="empty-note">No topics visited yet — jump into PM or ML to get started.</p>';
+  if(state.lastTopic){
+    const found = findTopicById(state.lastTopic.topicId);
+    if(found){
+      resumeHtml = `<div class="resume-link" data-resume-view="${state.lastTopic.roadmap}" data-resume-topic="${state.lastTopic.topicId}" style="cursor:pointer;">
+        <div>
+          <div class="rl-title">${escapeHtml(found.topic.title)}</div>
+          <div class="rl-sub">${found.module.num}. ${escapeHtml(found.module.title)} — ${state.lastTopic.roadmap.toUpperCase()} roadmap</div>
+        </div>
+        <button class="btn small primary">RESUME →</button>
+      </div>`;
+    }
+  }
+
+  const weakTopics = [];
+  ['pm','ml'].forEach(key=>{
+    allTopics(key).forEach(({module, topic})=>{
+      if(topicQuizStatus(topic)==='weak'){
+        const latest = topicLatestAttempt(topic);
+        weakTopics.push({key, module, topic, pct: latest.pct});
+      }
+    });
+  });
+  const weakHtml = weakTopics.length
+    ? `<ul class="weak-list">${weakTopics.map(w=>`<li><a href="#" data-resume-view="${w.key}" data-resume-topic="${w.topic.id}">${w.module.num}. ${escapeHtml(w.module.title)} → ${escapeHtml(w.topic.title)} <span style="color:var(--text-faint)">(${w.key.toUpperCase()})</span></a><span class="pct">${w.pct}%</span></li>`).join('')}</ul>`
+    : `<p class="empty-note">No weak topics yet — take some quizzes to populate your revision checklist.</p>`;
+
+  return `
+    <div class="page-head">
+      <div>
+        <h1>◆ DASHBOARD</h1>
+        <div class="sub">Overview across both roadmaps</div>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="btn-export">EXPORT JSON</button>
+        <button class="btn" id="btn-import">IMPORT JSON</button>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num">${pmPct}%</div><div class="lbl">PM roadmap complete</div></div>
+      <div class="stat-card"><div class="num">${mlPct}%</div><div class="lbl">ML roadmap complete</div></div>
+      <div class="stat-card"><div class="num green">${totalStrong}</div><div class="lbl">Strong topics</div></div>
+      <div class="stat-card"><div class="num coral">${totalWeak}</div><div class="lbl">Weak topics</div></div>
+    </div>
+
+    <div class="dash-section">
+      <h2>Resume where you left off</h2>
+      ${resumeHtml}
+    </div>
+
+    <div class="dash-section">
+      <h2>Roadmap summary</h2>
+      <div class="roadmap-summary-row">
+        <span class="name">PM — Product Management</span>
+        <div class="progress-row" style="width:220px;">
+          <div class="progress-track"><div class="progress-fill" style="width:${pmPct}%"></div></div>
+          <span class="progress-label">${pmPct}%</span>
+        </div>
+        <button class="btn small" data-goto-view="pm">OPEN →</button>
+      </div>
+      <div class="roadmap-summary-row">
+        <span class="name">ML — Machine Learning</span>
+        <div class="progress-row" style="width:220px;">
+          <div class="progress-track"><div class="progress-fill" style="width:${mlPct}%"></div></div>
+          <span class="progress-label">${mlPct}%</span>
+        </div>
+        <button class="btn small" data-goto-view="ml">OPEN →</button>
+      </div>
+    </div>
+
+    <div class="dash-section">
+      <h2>Weak topics — revision checklist (below ${QUIZ_CUTOFF}% cutoff)</h2>
+      ${weakHtml}
+    </div>
+
+    <div class="dash-section">
+      <h2>Open doubts</h2>
+      <p class="sub" style="color:var(--text-dim);font-size:12.5px;margin:0;">${totalDoubts} topic${totalDoubts===1?'':'s'} currently flagged with doubts across both roadmaps. Use the "Show only doubts" filter inside each roadmap to review them.</p>
+    </div>
+  `;
+}
+
+/* ---------- ROADMAP (PM / ML) ---------- */
+function renderRoadmapHtml(key){
+  const r = ROADMAPS[key];
+  const pct = roadmapProgress(key);
+  const filterActive = filterDoubtsOnly[key];
+  const modules = getModulesOrdered(key);
+
+  const modulesHtml = modules.map((mod,mi)=>{
+    const modPct = moduleProgress(key, mod);
+    const topics = getModuleTopicsOrdered(key, mod).map(mergeTopicExtras);
+    const topicsHtml = topics.map((topic,ti)=>renderTopicBlock(key, topic, filterActive, `${mi+1}.${ti+1}`)).join('');
+    const removeModBtn = mod.custom ? `<button class="mini-remove-btn" data-remove-module="${mod.id}" data-remove-module-roadmap="${key}" title="Remove this custom section">✕ remove section</button>` : '';
+    const addTopicFormHtml = addTopicFormOpen[mod.id] ? renderAddForm({
+      kind:'topic', roadmapKey:key, moduleId:mod.id,
+      positionOptions: topics.map(t=>({id:t.id, label:t.title}))
+    }) : `<button class="add-inline-btn" data-open-add-topic="${mod.id}">+ ADD TOPIC TO THIS SECTION</button>`;
+
+    return `
+      <div class="module-block" id="modblock-${mod.id}">
+        <div class="module-head">
+          <span class="module-num">${mi+1}</span>
+          <span class="module-title">${escapeHtml(mod.title)}${mod.custom?' <span class="tag custom-tag">custom</span>':''}</span>
+          <span class="module-pct">${modPct}%</span>
+          ${removeModBtn}
+        </div>
+        ${topicsHtml}
+        <div class="add-topic-row">${addTopicFormHtml}</div>
+      </div>`;
+  }).join('');
+
+  const addSectionHtml = addSectionFormOpen[key] ? renderAddForm({
+    kind:'module', roadmapKey:key,
+    positionOptions: modules.map(m=>({id:m.id, label:m.title}))
+  }) : `<button class="btn small" id="btn-open-add-section" data-roadmap="${key}">+ ADD SECTION</button>`;
+
+  return `
+    <div class="page-head">
+      <div>
+        <button class="back-btn" data-goto-view="dashboard">← BACK TO DASHBOARD</button>
+        <div class="breadcrumb">DASHBOARD / ${r.label.toUpperCase()}</div>
+        <h1>▸ ${r.label.toUpperCase()} ROADMAP</h1>
+        <div class="sub">${allTopics(key).length} topics · linear curriculum, top to bottom · <a href="${r.source}" target="_blank" rel="noopener">source roadmap ↗</a></div>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="btn-export">EXPORT JSON</button>
+        <button class="btn" id="btn-import">IMPORT JSON</button>
+      </div>
+    </div>
+
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <span class="progress-label">${pct}%</span>
+    </div>
+
+    <div class="filter-bar">
+      <button class="toggle-chip ${filterActive?'active':''}" id="btn-doubt-filter" data-key="${key}">
+        <span class="dot"></span> SHOW ONLY DOUBTS
+      </button>
+      ${addSectionHtml}
+    </div>
+
+    ${modulesHtml}
+  `;
+}
+
+function renderAddForm({kind, roadmapKey, moduleId, positionOptions}){
+  const noun = kind === 'module' ? 'section' : 'topic';
+  const posOptions = [`<option value="START">At the very start</option>`]
+    .concat(positionOptions.map(o=>`<option value="${o.id}">After: ${escapeHtml(o.label)}</option>`))
+    .concat([`<option value="END" selected>At the end</option>`])
+    .join('');
+  return `
+    <div class="add-form" data-add-form="${kind}" data-add-roadmap="${roadmapKey}" ${moduleId?`data-add-module="${moduleId}"`:''}>
+      <input type="text" class="add-form-input" placeholder="Name this ${noun}..." data-add-title-input>
+      <select class="add-form-select" data-add-position-select>${posOptions}</select>
+      <button class="btn small primary" data-add-submit="${kind}">ADD</button>
+      <button class="btn small" data-add-cancel="${kind}">CANCEL</button>
+    </div>`;
+}
+
+function renderTopicBlock(roadmapKey, topic, filterActive, displayNum){
+  const cpStatus = topicCheckpointStatus(topic);
+  const quizStatus = topicQuizStatus(topic);
+  const hasDoubt = topicHasDoubt(topic);
+  const isOpen = openTopics.has(topic.id);
+  const hiddenByFilter = filterActive && !hasDoubt;
+  const manuallyChecked = !!state.manualCheck[topic.id];
+  const hasCaseStudies = topic.caseStudies.length > 0;
+  const hasQuiz = topic.quiz.questions.length > 0;
+  const hasResources = topic.resources.length > 0;
+
+  const tagsHtml = [
+    quizStatus==='strong' ? `<span class="tag strong">Strong</span>` : '',
+    quizStatus==='weak' ? `<span class="tag weak">Needs work</span>` : '',
+    hasDoubt ? `<span class="tag doubt">Doubt</span>` : '',
+    (hasCaseStudies && !cpStatus.complete) ? `<span class="tag locked">🔒 Cases</span>` : '',
+    topic.custom ? `<span class="tag custom-tag">custom</span>` : ''
+  ].join('');
+
+  const cpHtml = topic.checkpoints.map(c=>{
+    const done = state.checkpoints[c.id] === 'done';
+    const doubted = !!state.doubts[c.id];
+    const removeBtn = c.custom ? `<button class="cp-remove-btn" data-remove-checkpoint="${c.id}" data-remove-checkpoint-topic="${topic.id}" title="Remove">✕</button>` : '';
+    return `
+      <div class="cp-row">
+        <input type="checkbox" class="cp-check" data-cp="${c.id}" ${done?'checked':''}>
+        <span class="cp-label ${done?'done':''}">${escapeHtml(c.label)}</span>
+        <button class="cp-doubt-btn ${doubted?'active':''}" data-doubt-cp="${c.id}" title="Flag doubt">⚑</button>
+        ${removeBtn}
+      </div>`;
+  }).join('');
+
+  const addCheckpointHtml = addCheckpointFormOpen[topic.id] ? `
+    <div class="add-form" data-add-checkpoint-form="${topic.id}">
+      <input type="text" class="add-form-input" placeholder="Describe the subtopic/checkpoint..." data-add-cp-input>
+      <button class="btn small primary" data-add-checkpoint-submit="${topic.id}">ADD</button>
+      <button class="btn small" data-add-checkpoint-cancel="${topic.id}">CANCEL</button>
+    </div>` : `<button class="add-inline-btn" data-open-add-checkpoint="${topic.id}">+ ADD SUBTOPIC / CHECKPOINT</button>`;
+
+  const notesVal = state.notes[topic.id] || '';
+
+  let caseStudiesHtml;
+  if(!hasCaseStudies){
+    caseStudiesHtml = `<div class="empty-note">No case studies for this topic.</div>`;
+  } else if(cpStatus.complete){
+    caseStudiesHtml = topic.caseStudies.map(cs=>{
+      const ansVal = state.caseAnswers[cs.id] || '';
+      return `
+        <div class="case-study">
+          <div class="cs-title">${escapeHtml(cs.title)}</div>
+          <div class="cs-prompt">${escapeHtml(cs.prompt)}</div>
+          <textarea class="notes-area" data-case="${cs.id}" placeholder="Write your answer...">${escapeHtml(ansVal)}</textarea>
+        </div>`;
+    }).join('');
+  } else {
+    caseStudiesHtml = `<div class="lock-note">🔒 Complete all checkpoints above to unlock ${topic.caseStudies.length} case stud${topic.caseStudies.length===1?'y':'ies'}.</div>`;
+  }
+
+  const attempts = state.quizAttempts[topic.quiz.id] || [];
+  const attemptRows = attempts.slice().reverse().map(a=>{
+    const passed = a.pct >= QUIZ_CUTOFF;
+    return `<tr><td>${escapeHtml(a.date)}</td><td>${a.score}/${a.total}</td><td class="${passed?'pass':'fail'}">${a.pct}% ${passed?'PASS':'BELOW CUTOFF'}</td></tr>`;
+  }).join('');
+  const attemptTable = attempts.length ? `
+    <table class="attempt-table">
+      <thead><tr><th>Date</th><th>Score</th><th>Result</th></tr></thead>
+      <tbody>${attemptRows}</tbody>
+    </table>` : '';
+
+  const quizHtml = hasQuiz ? `
+    <div class="quiz-block" data-quiz-topic="${topic.id}">
+      ${topic.quiz.questions.map((q,qi)=>renderQuizQuestion(topic, q, qi)).join('')}
+      <button class="btn primary small" data-submit-quiz="${topic.id}">SUBMIT QUIZ</button>
+      ${attemptTable}
+    </div>` : `<div class="empty-note">No quiz for this topic.</div>`;
+
+  const resourcesHtml = hasResources
+    ? `<div class="resource-chips">${topic.resources.map(res=>{
+        const icon = res.type === 'video' ? '▶' : '▤';
+        return `<a class="resource-chip" href="${res.url}" target="_blank" rel="noopener"><span class="icon">${icon}</span>${escapeHtml(res.title)}</a>`;
+      }).join('')}</div><div class="verify-note">Suggested resources — verify links before relying on them.</div>`
+    : `<div class="empty-note">No resources added for this topic yet.</div>`;
+
+  const removeTopicBtn = topic.custom ? `<button class="mini-remove-btn" data-remove-topic="${topic.id}" data-remove-topic-roadmap="${roadmapKey}" title="Remove this custom topic">✕</button>` : '';
+
+  return `
+    <div class="topic-block ${isOpen?'open':''} ${quizStatus==='weak'?'weak':''} ${quizStatus==='strong'?'strong':''} ${manuallyChecked?'manually-checked':''} ${hiddenByFilter?'hidden-by-filter':''}" id="topicblock-${topic.id}" data-topic-id="${topic.id}">
+      <div class="topic-head" data-toggle-topic="${topic.id}">
+        <button class="manual-check-btn ${manuallyChecked?'checked':''}" data-manual-check="${topic.id}" title="Manually mark this topic as done">${manuallyChecked?'✓':''}</button>
+        <span class="topic-num">${displayNum}</span>
+        <span class="topic-title">${escapeHtml(topic.title)}</span>
+        <div class="topic-tags">${tagsHtml}</div>
+        <div class="topic-mini-progress">
+          <div class="progress-row" style="margin:0;">
+            <div class="progress-track"><div class="progress-fill" style="width:${cpStatus.pct}%"></div></div>
+          </div>
+        </div>
+        ${removeTopicBtn}
+        <span class="chevron">▸</span>
+      </div>
+      <div class="topic-body">
+        <div class="sub-section">
+          <div class="sub-head"><h4>Checkpoints (${cpStatus.done}/${cpStatus.total})</h4>
+            <button class="cp-doubt-btn ${state.doubts[topic.id]?'active':''}" data-doubt-topic="${topic.id}" title="Flag whole topic as doubtful">⚑ topic doubt</button>
+          </div>
+          ${cpHtml}
+          ${addCheckpointHtml}
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-head"><h4>My Notes</h4></div>
+          <textarea class="notes-area" data-notes="${topic.id}" placeholder="Write notes for this topic...">${escapeHtml(notesVal)}</textarea>
+          <div class="save-hint">Auto-saves as you type</div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-head"><h4>My Documents</h4>
+            <button class="btn small" data-upload-doc="${topic.id}">+ ADD DOCUMENT</button>
+          </div>
+          ${renderDocumentsSection(topic)}
+        </div>
+
+        ${topic.projects && topic.projects.length ? `
+        <div class="sub-section">
+          <div class="sub-head"><h4>Practice Projects</h4></div>
+          ${renderProjectsSection(topic)}
+        </div>` : ''}
+
+        <div class="sub-section">
+          <div class="sub-head"><h4>Case Studies</h4></div>
+          ${caseStudiesHtml}
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-head"><h4>Quiz — ${QUIZ_CUTOFF}% cutoff to mark "Strong"</h4></div>
+          ${quizHtml}
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-head"><h4>Resources</h4></div>
+          ${resourcesHtml}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderDocumentsSection(topic){
+  const docs = state.documents[topic.id] || [];
+  if(!docs.length) return `<div class="empty-note">No documents uploaded yet.</div>`;
+  const rows = docs.map(d=>{
+    const icon = (d.type||'').includes('pdf') ? '▤' : (d.type||'').includes('image') ? '▧' : '▫';
+    return `
+      <li class="doc-row">
+        <span class="doc-icon">${icon}</span>
+        <a class="doc-name" href="${d.dataUrl}" target="_blank" rel="noopener" download="${escapeHtml(d.name)}">${escapeHtml(d.name)}</a>
+        <span class="doc-meta">${formatBytes(d.size)} · ${escapeHtml(d.addedAt)}</span>
+        <button class="doc-remove" data-remove-doc="${d.id}" data-remove-doc-topic="${topic.id}" title="Remove">✕</button>
+      </li>`;
+  }).join('');
+  return `<ul class="doc-list">${rows}</ul><div class="doc-upload-note">Stored locally in your browser only.</div>`;
+}
+
+function renderProjectsSection(topic){
+  const statuses = ['not_started','in_progress','done'];
+  const statusLabels = {not_started:'Not started', in_progress:'In progress', done:'Done'};
+  return topic.projects.map(pj=>{
+    const current = state.projectStatus[pj.id] || 'not_started';
+    const noteVal = state.projectNotes[pj.id] || '';
+    const chips = statuses.map(s=>`<button class="status-chip sel-${s} ${current===s?'selected':''}" data-project-status="${pj.id}" data-status-value="${s}">${statusLabels[s]}</button>`).join('');
+    return `
+      <div class="project-card">
+        <div class="pj-head">
+          <div class="pj-title">${escapeHtml(pj.title)}</div>
+          <div class="status-toggle-group">${chips}</div>
+        </div>
+        <div class="pj-desc">${escapeHtml(pj.description)}</div>
+        <textarea class="notes-area" data-project-notes="${pj.id}" placeholder="Notes on how it went, what you'd change...">${escapeHtml(noteVal)}</textarea>
+      </div>`;
+  }).join('');
+}
+
+
+function renderQuizQuestion(topic, q, qi){
+  const draft = (quizDraftAnswers[topic.id]||{})[qi];
+  const revealed = !!quizRevealed[topic.id];
+  const optsHtml = q.options.map((opt,oi)=>{
+    let cls = '';
+    if(revealed){
+      if(oi === q.correctIndex) cls = 'correct';
+      else if(oi === draft) cls = 'incorrect';
+    }
+    return `
+      <label class="quiz-opt ${cls}">
+        <input type="radio" name="q-${topic.id}-${qi}" value="${oi}" data-quiz-topic="${topic.id}" data-quiz-q="${qi}" ${draft===oi?'checked':''} ${revealed?'disabled':''}>
+        <span>${escapeHtml(opt)}</span>
+      </label>`;
+  }).join('');
+  return `
+    <div class="quiz-q">
+      <div class="qtext">${qi+1}. ${escapeHtml(q.q)}</div>
+      ${optsHtml}
+      <div class="quiz-explain ${revealed?'show':''}">${escapeHtml(q.explanation)}</div>
+    </div>`;
+}
+
+/* =========================================================
+   EVENT HANDLING
+========================================================= */
+function attachMainListeners(){
+  const main = document.getElementById('main');
+
+  main.querySelectorAll('[data-goto-view]').forEach(el=>{
+    el.addEventListener('click', ()=> setView(el.dataset.gotoView));
+  });
+  main.querySelectorAll('[data-resume-view]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const view = el.dataset.resumeView, topicId = el.dataset.resumeTopic;
+      setView(view);
+      setTimeout(()=>{
+        openTopics.add(topicId);
+        renderMain();
+        const node = document.getElementById('topicblock-'+topicId);
+        if(node) node.scrollIntoView({behavior:'smooth', block:'start'});
+      }, 30);
+    });
+  });
+
+  const exportBtn = document.getElementById('btn-export');
+  if(exportBtn) exportBtn.addEventListener('click', exportProgress);
+  const importBtn = document.getElementById('btn-import');
+  if(importBtn) importBtn.addEventListener('click', ()=> document.getElementById('import-file-input').click());
+
+  const doubtFilterBtn = document.getElementById('btn-doubt-filter');
+  if(doubtFilterBtn) doubtFilterBtn.addEventListener('click', ()=>{
+    const key = doubtFilterBtn.dataset.key;
+    filterDoubtsOnly[key] = !filterDoubtsOnly[key];
+    renderMain();
+  });
+
+  const openAddSectionBtn = document.getElementById('btn-open-add-section');
+  if(openAddSectionBtn) openAddSectionBtn.addEventListener('click', ()=>{
+    addSectionFormOpen[openAddSectionBtn.dataset.roadmap] = true;
+    renderMain();
+  });
+
+  main.querySelectorAll('[data-open-add-topic]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      addTopicFormOpen[el.dataset.openAddTopic] = true;
+      renderMain();
+    });
+  });
+
+  main.querySelectorAll('[data-add-cancel]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const kind = el.dataset.addCancel;
+      const form = el.closest('[data-add-form]');
+      if(kind === 'module'){
+        addSectionFormOpen[form.dataset.addRoadmap] = false;
+      } else {
+        addTopicFormOpen[form.dataset.addModule] = false;
+      }
+      renderMain();
+    });
+  });
+
+  main.querySelectorAll('[data-add-submit]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const kind = el.dataset.addSubmit;
+      const form = el.closest('[data-add-form]');
+      const titleInput = form.querySelector('[data-add-title-input]');
+      const posSelect = form.querySelector('[data-add-position-select]');
+      const title = titleInput.value.trim();
+      if(!title){ showToast('Give it a name first'); return; }
+      const roadmapKey = form.dataset.addRoadmap;
+      if(kind === 'module'){
+        addCustomModule(roadmapKey, title, posSelect.value);
+        addSectionFormOpen[roadmapKey] = false;
+        showToast('Section added');
+      } else {
+        const moduleId = form.dataset.addModule;
+        const newId = addCustomTopic(roadmapKey, moduleId, title, posSelect.value);
+        addTopicFormOpen[moduleId] = false;
+        openTopics.add(newId);
+        showToast('Topic added');
+      }
+      renderAll();
+    });
+  });
+
+  main.querySelectorAll('[data-remove-module]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      if(!confirm('Remove this custom section and all its topics? This cannot be undone.')) return;
+      removeCustomModule(el.dataset.removeModuleRoadmap, el.dataset.removeModule);
+      renderAll();
+      showToast('Section removed');
+    });
+  });
+
+  main.querySelectorAll('[data-remove-topic]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      if(!confirm('Remove this custom topic? This cannot be undone.')) return;
+      const topicId = el.dataset.removeTopic, roadmapKey = el.dataset.removeTopicRoadmap;
+      const moduleId = findCustomTopicModuleId(roadmapKey, topicId);
+      if(moduleId) removeCustomTopic(roadmapKey, moduleId, topicId);
+      renderAll();
+      showToast('Topic removed');
+    });
+  });
+
+  main.querySelectorAll('[data-manual-check]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const topicId = el.dataset.manualCheck;
+      state.manualCheck[topicId] = !state.manualCheck[topicId] || undefined;
+      if(!state.manualCheck[topicId]) delete state.manualCheck[topicId];
+      saveState();
+      renderMain();
+    });
+  });
+
+  main.querySelectorAll('[data-open-add-checkpoint]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      addCheckpointFormOpen[el.dataset.openAddCheckpoint] = true;
+      renderMain();
+    });
+  });
+  main.querySelectorAll('[data-add-checkpoint-cancel]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      addCheckpointFormOpen[el.dataset.addCheckpointCancel] = false;
+      renderMain();
+    });
+  });
+  main.querySelectorAll('[data-add-checkpoint-submit]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const topicId = el.dataset.addCheckpointSubmit;
+      const form = el.closest('[data-add-checkpoint-form]');
+      const input = form.querySelector('[data-add-cp-input]');
+      const label = input.value.trim();
+      if(!label){ showToast('Describe the checkpoint first'); return; }
+      addCustomCheckpoint(topicId, label);
+      addCheckpointFormOpen[topicId] = false;
+      renderAll();
+      showToast('Checkpoint added');
+    });
+  });
+  main.querySelectorAll('[data-remove-checkpoint]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      removeCustomCheckpoint(el.dataset.removeCheckpointTopic, el.dataset.removeCheckpoint);
+      renderAll();
+      showToast('Checkpoint removed');
+    });
+  });
+
+  main.querySelectorAll('[data-toggle-topic]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const id = el.dataset.toggleTopic;
+      if(openTopics.has(id)) openTopics.delete(id); else openTopics.add(id);
+      const roadmapKey = currentView;
+      state.lastTopic = {roadmap: roadmapKey, topicId: id};
+      saveState();
+      renderMain();
+    });
+  });
+
+  main.querySelectorAll('.cp-check').forEach(el=>{
+    el.addEventListener('click', (e)=> e.stopPropagation());
+    el.addEventListener('change', ()=>{
+      const id = el.dataset.cp;
+      state.checkpoints[id] = el.checked ? 'done' : undefined;
+      saveState();
+      renderTicker();
+      renderSidebar();
+      // re-render just enough: full re-render is simplest & cheap here
+      renderMain();
+    });
+  });
+
+  main.querySelectorAll('[data-doubt-cp]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const id = el.dataset.doubtCp;
+      state.doubts[id] = !state.doubts[id] || undefined;
+      if(!state.doubts[id]) delete state.doubts[id];
+      saveState();
+      renderAll();
+    });
+  });
+  main.querySelectorAll('[data-doubt-topic]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const id = el.dataset.doubtTopic;
+      state.doubts[id] = !state.doubts[id] || undefined;
+      if(!state.doubts[id]) delete state.doubts[id];
+      saveState();
+      renderAll();
+    });
+  });
+
+  main.querySelectorAll('[data-notes]').forEach(el=>{
+    let t;
+    el.addEventListener('click', e=> e.stopPropagation());
+    el.addEventListener('input', ()=>{
+      clearTimeout(t);
+      const id = el.dataset.notes;
+      t = setTimeout(()=>{ state.notes[id] = el.value; saveState(); showToast('Notes saved'); }, 500);
+    });
+    el.addEventListener('blur', ()=>{
+      const id = el.dataset.notes;
+      state.notes[id] = el.value; saveState();
+    });
+  });
+  main.querySelectorAll('[data-case]').forEach(el=>{
+    let t;
+    el.addEventListener('click', e=> e.stopPropagation());
+    el.addEventListener('input', ()=>{
+      clearTimeout(t);
+      const id = el.dataset.case;
+      t = setTimeout(()=>{ state.caseAnswers[id] = el.value; saveState(); showToast('Answer saved'); }, 500);
+    });
+    el.addEventListener('blur', ()=>{
+      const id = el.dataset.case;
+      state.caseAnswers[id] = el.value; saveState();
+    });
+  });
+
+  main.querySelectorAll('[data-quiz-topic][data-quiz-q]').forEach(el=>{
+    el.addEventListener('click', e=> e.stopPropagation());
+    el.addEventListener('change', ()=>{
+      const topicId = el.dataset.quizTopic, qi = parseInt(el.dataset.quizQ,10);
+      quizDraftAnswers[topicId] = quizDraftAnswers[topicId] || {};
+      quizDraftAnswers[topicId][qi] = parseInt(el.value,10);
+    });
+  });
+  main.querySelectorAll('[data-submit-quiz]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const topicId = el.dataset.submitQuiz;
+      const found = findTopicById(topicId);
+      if(!found) return;
+      const topic = found.topic;
+      const answers = quizDraftAnswers[topicId] || {};
+      const total = topic.quiz.questions.length;
+      let score = 0;
+      topic.quiz.questions.forEach((q,qi)=>{ if(answers[qi] === q.correctIndex) score++; });
+      const pct = Math.round(score/total*100);
+      const attempt = {date: new Date().toISOString().slice(0,10), score, total, pct};
+      state.quizAttempts[topic.quiz.id] = state.quizAttempts[topic.quiz.id] || [];
+      state.quizAttempts[topic.quiz.id].push(attempt);
+      saveState();
+      quizRevealed[topicId] = true;
+      showToast(pct >= QUIZ_CUTOFF ? `Scored ${pct}% — Strong ✓` : `Scored ${pct}% — below ${QUIZ_CUTOFF}% cutoff`);
+      renderAll();
+    });
+  });
+  main.querySelectorAll('[data-upload-doc]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      pendingDocTopicId = el.dataset.uploadDoc;
+      document.getElementById('topic-doc-input').click();
+    });
+  });
+  main.querySelectorAll('[data-remove-doc]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const docId = el.dataset.removeDoc, topicId = el.dataset.removeDocTopic;
+      state.documents[topicId] = (state.documents[topicId]||[]).filter(d=>d.id !== docId);
+      saveState();
+      renderMain();
+      showToast('Document removed');
+    });
+  });
+
+  main.querySelectorAll('[data-project-status]').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const pjId = el.dataset.projectStatus, val = el.dataset.statusValue;
+      state.projectStatus[pjId] = val;
+      saveState();
+      renderMain();
+    });
+  });
+  main.querySelectorAll('[data-project-notes]').forEach(el=>{
+    let t;
+    el.addEventListener('click', e=> e.stopPropagation());
+    el.addEventListener('input', ()=>{
+      clearTimeout(t);
+      const id = el.dataset.projectNotes;
+      t = setTimeout(()=>{ state.projectNotes[id] = el.value; saveState(); showToast('Notes saved'); }, 500);
+    });
+    el.addEventListener('blur', ()=>{
+      const id = el.dataset.projectNotes;
+      state.projectNotes[id] = el.value; saveState();
+    });
+  });
+}
+function exportProgress(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `pm-ml-tracker-progress-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Progress exported');
+}
+document.getElementById('import-file-input').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      state = Object.assign(defaultState(), parsed);
+      saveState();
+      showToast('Progress imported');
+      renderAll();
+    }catch(err){
+      showToast('Import failed — invalid JSON file');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+const MAX_DOC_SIZE = 4 * 1024 * 1024; // 4MB per file — localStorage has limited total capacity
+document.getElementById('topic-doc-input').addEventListener('change', (e)=>{
+  const files = Array.from(e.target.files || []);
+  const topicId = pendingDocTopicId;
+  if(!topicId || !files.length){ e.target.value=''; return; }
+  files.forEach(file=>{
+    if(file.size > MAX_DOC_SIZE){
+      showToast(`${file.name} is too large (over 4MB) — skipped`);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      state.documents[topicId] = state.documents[topicId] || [];
+      state.documents[topicId].push({
+        id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+        name: file.name,
+        type: file.type,
+        size: file.size,
+        dataUrl: reader.result,
+        addedAt: new Date().toISOString().slice(0,10)
+      });
+      try{
+        if(!saveState()){
+          state.documents[topicId].pop();
+          return;
+        }
+      }catch(err){
+        showToast('Could not save — browser storage is full');
+        state.documents[topicId].pop();
+        return;
+      }
+      renderMain();
+      showToast('Uploaded ' + file.name);
+    };
+    reader.onerror = ()=> showToast('Could not read ' + file.name);
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+  pendingDocTopicId = null;
+});
+
+/* =========================================================
+   UTIL
+========================================================= */
+function findTopicById(topicId){
+  for(const key of ['pm','ml']){
+    for(const {module, topic} of allTopics(key)){
+      if(topic.id === topicId) return {module, topic, roadmapKey:key};
+    }
+  }
+  return null;
+}
+function formatBytes(bytes){
+  if(!bytes) return '0 KB';
+  if(bytes < 1024*1024) return Math.round(bytes/1024) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+function escapeHtml(str){
+  if(str===undefined || str===null) return '';
+  return String(str).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+let toastTimer;
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> el.classList.remove('show'), 1800);
+}
+
+/* =========================================================
+   NAV WIRING (static, outside main)
+========================================================= */
+document.querySelectorAll('.nav-tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> setView(btn.dataset.view));
+});
+document.addEventListener('click', (e)=>{
+  const jump = e.target.closest('[data-jump-module]');
+  if(jump){
+    setView(jump.dataset.jumpView);
+    setTimeout(()=>{
+      const node = document.getElementById('modblock-'+jump.dataset.jumpModule);
+      if(node) node.scrollIntoView({behavior:'smooth', block:'start'});
+    }, 30);
+  }
+});
+
+/* =========================================================
+   INIT
+========================================================= */
+renderAll();
+</script>
+</body>
+</html>
